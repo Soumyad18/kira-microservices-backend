@@ -29,6 +29,7 @@ public class PaymentServiceImpl implements PaymentService {
     @Override
     public ViewPaymentDto refund(RefundRequestDto request) {
         Refund refund = razorpayService.refund(request);
+        System.out.println(refund);
         ViewPaymentDto dto = paymentDao.getByPaymentId(request.getPaymentId());
         dto.setRefundStatus(refund.get("status"));
         dto.setRefundId(refund.get("id"));

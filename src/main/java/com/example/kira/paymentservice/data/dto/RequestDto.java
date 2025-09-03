@@ -12,7 +12,5 @@ public class RequestDto {
     private String currency;
     private Integer customerId;
     private String orderId;
-    @ElementCollection
-    private Map<String, String> notes;
     private String paymentMode;
 }

@@ -41,10 +41,6 @@ public class RazorpayServiceImpl implements RazorpayService {
             orderRequest.put("currency", requestDto.getCurrency());
             orderRequest.put("receipt", requestDto.getOrderId());
             orderRequest.put("payment_capture", 1);
-
-            if (requestDto.getNotes() != null && !requestDto.getNotes().isEmpty()) {
-                orderRequest.put("notes", new JSONObject(requestDto.getNotes()));
-            }
             Order order = razorpayClient.orders.create(orderRequest);
             return order.get("id");
 
@@ -91,10 +87,7 @@ public class RazorpayServiceImpl implements RazorpayService {
     @Override
     public Refund refund(RefundRequestDto request) {
         try {
-            JSONObject refundRequest = new JSONObject();
-            refundRequest.put("payment_id", request.getRazorpayPaymentId());
-            refundRequest.put("amount", request.getAmount());
-            return razorpayClient.payments.refund(request.getRazorpayPaymentId(), refundRequest);
+            return razorpayClient.payments.refund(request.getRazorpayPaymentId());
 
         } catch (RazorpayException e) {
             throw new RuntimeException("Error processing refund: " + e.getMessage());

@@ -5,6 +5,8 @@ import jakarta.persistence.*;
 import lombok.Data;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.Map;
 
 @Entity
@@ -18,10 +20,8 @@ public class Payment{
     private String status;
     private String razorpayPaymentId;
     private PaymentMethod method;
-    private Instant createdAt;
-    private Instant updatedAt;
-    @ElementCollection
-    private Map<String, String> notes;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
     private String refundStatus;
 }
 
