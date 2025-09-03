@@ -1,21 +1,18 @@
 package com.example.kira.paymentservice.data.dto;
 
+import jakarta.persistence.ElementCollection;
 import lombok.Data;
+
+import java.util.Map;
 
 @Data
 public class RequestDto {
+    private String paymentId;
     private Double amount;
     private String currency;
     private Integer customerId;
-    private String receipt;
-    private Object notes;
+    private String orderId;
+    @ElementCollection
+    private Map<String, String> notes;
     private String paymentMode;
-    private String vpa;
-    private String prefillName;
-    private String prefillEmail;
-    private String prefillContact;
-    private String description;
-    private String callbackUrl;
-    private Boolean partialPayment;
-    private Double firstPaymentMinAmount;
 }

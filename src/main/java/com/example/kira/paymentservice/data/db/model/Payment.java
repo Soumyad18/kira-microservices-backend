@@ -1,9 +1,8 @@
 package com.example.kira.paymentservice.data.db.model;
 
+import com.example.kira.paymentservice.data.db.enums.PaymentMethod;
 import jakarta.persistence.*;
 import lombok.Data;
-import lombok.NoArgsConstructor;
-import lombok.RequiredArgsConstructor;
 
 import java.time.Instant;
 import java.util.Map;
@@ -15,26 +14,14 @@ public class Payment{
     @GeneratedValue(strategy = GenerationType.UUID)
     private String paymentId;
     private String orderId;
-    private String entity;
     private Integer amount;
-    private String currency;
     private String status;
-    private String method;
-    private String userId;
-    private String gatewayResponseId;
+    private String razorpayPaymentId;
+    private PaymentMethod method;
     private Instant createdAt;
     private Instant updatedAt;
-    @Lob
-    private String providerData;
     @ElementCollection
     private Map<String, String> notes;
-    private String receipt;
     private String refundStatus;
-    private String vpa;
-    private String cardLast4;
-    private String cardType;
-    private String errorCode;
-    private String errorDescription;
-    private Boolean webhookProcessed;
 }
 
