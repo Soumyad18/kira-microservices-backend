@@ -6,6 +6,7 @@ import com.example.kira.paymentservice.data.dto.UpiValidationRequestDto;
 import com.example.kira.paymentservice.service.RazorpayService;
 import com.razorpay.*;
 import org.json.JSONObject;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
@@ -17,10 +18,13 @@ import java.util.Base64;
 public class RazorpayServiceImpl implements RazorpayService {
     private final RazorpayClient razorpayClient;
 
-    public RazorpayServiceImpl() throws RazorpayException {
-        String key = System.getenv("rzp_test_RD3R33oWcflsWI");
-        String secret = System.getenv("rmDfscQXavMFa7h8W8NvG6WJ");
-        this.razorpayClient = new RazorpayClient(key, secret);
+    public RazorpayServiceImpl(@Value("${razorpay.key}") String key,
+                               @Value("${razorpay.secret}") String secret) {
+        try {
+            this.razorpayClient = new RazorpayClient(key, secret);
+        } catch (RazorpayException e) {
+            throw new IllegalStateException("Failed to initialize Razorpay client", e);
+        }
     }
 
     @Override
