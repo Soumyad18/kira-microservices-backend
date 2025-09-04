@@ -2,7 +2,7 @@ package com.example.kira.paymentservice.service.impl;
 
 import com.example.kira.paymentservice.data.dto.RefundRequestDto;
 import com.example.kira.paymentservice.data.dto.RequestDto;
-import com.example.kira.paymentservice.service.RazorpayService;
+import com.example.kira.paymentservice.service.IRazorpayService;
 import com.example.kira.paymentservice.util.constents.ConstantFields;
 import com.razorpay.*;
 import lombok.extern.slf4j.Slf4j;
@@ -12,7 +12,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 @Slf4j
-public class RazorpayServiceImpl implements RazorpayService {
+public class RazorpayServiceImpl implements IRazorpayService {
 
     private final RazorpayClient razorpayClient;
     private final ConstantFields constantFields = new ConstantFields();

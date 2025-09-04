@@ -3,7 +3,7 @@ package com.example.kira.paymentservice.controller;
 import com.example.kira.paymentservice.data.dto.RefundRequestDto;
 import com.example.kira.paymentservice.data.dto.RequestDto;
 import com.example.kira.paymentservice.data.dto.ResponseDto;
-import com.example.kira.paymentservice.service.PaymentService;
+import com.example.kira.paymentservice.service.IPaymentService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -15,10 +15,10 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/v1/payment")
 @Tag(name = "Payment API", description = "APIs for initiating, refunding, and checking payment status")
 public class PaymentController {
-    PaymentService paymentService;
+    IPaymentService IPaymentService;
 
-    public PaymentController(@Autowired PaymentService paymentService) {
-        this.paymentService = paymentService;
+    public PaymentController(@Autowired IPaymentService IPaymentService) {
+        this.IPaymentService = IPaymentService;
     }
 
     @Operation(summary = "Initiate Payment", description = "Starts a new payment process with Razorpay.")
@@ -29,7 +29,7 @@ public class PaymentController {
                     required = true
             )
             @RequestBody RequestDto requestDto) {
-        return ResponseEntity.ok(new ResponseDto(false, paymentService.initiatePayment(requestDto), "Payment Initiated"));
+        return ResponseEntity.ok(new ResponseDto(false, IPaymentService.initiatePayment(requestDto), "Payment Initiated"));
     }
 
     @Operation(summary = "Refund Payment", description = "Initiates a refund for a given payment.")
@@ -40,7 +40,7 @@ public class PaymentController {
                     required = true
             )
             @RequestBody RefundRequestDto requestDto) {
-        return ResponseEntity.ok(new ResponseDto(false, paymentService.refund(requestDto), "Payment Refunded"));
+        return ResponseEntity.ok(new ResponseDto(false, IPaymentService.refund(requestDto), "Payment Refunded"));
     }
 
     @Operation(summary = "Get Payment Status", description = "Fetches the current status of a payment using Razorpay Payment ID and Order ID.")
@@ -48,13 +48,13 @@ public class PaymentController {
     public ResponseEntity<ResponseDto> getPaymentStatus(
             @Parameter(description = "Razorpay Payment ID", required = true) @RequestBody String razorpayPaymentId,
             @Parameter(description = "Order ID", required = true) @PathVariable String order_id,@Parameter(description = "Customer ID", required = true) @PathVariable String customer_id) {
-        return ResponseEntity.ok(new ResponseDto(false, paymentService.fetchPaymentStatus(razorpayPaymentId, order_id,customer_id), "Payment Status Fetched"));
+        return ResponseEntity.ok(new ResponseDto(false, IPaymentService.fetchPaymentStatus(razorpayPaymentId, order_id,customer_id), "Payment Status Fetched"));
     }
 
     @Operation(summary = "Get Payment by ID", description = "Fetch payment details using Razorpay Payment ID.")
     @GetMapping("/get-payment-by-payment-id/{payment_id}")
     public ResponseEntity<ResponseDto> getPaymentById(
             @Parameter(description = "Razorpay Payment ID", required = true) @PathVariable String payment_id) {
-        return ResponseEntity.ok(new ResponseDto(false, paymentService.fetchPayment(payment_id), "Payment Fetched"));
+        return ResponseEntity.ok(new ResponseDto(false, IPaymentService.fetchPayment(payment_id), "Payment Fetched"));
     }
 }

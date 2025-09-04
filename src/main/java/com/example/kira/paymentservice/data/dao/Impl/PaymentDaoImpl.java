@@ -1,10 +1,10 @@
 package com.example.kira.paymentservice.data.dao.Impl;
 
 import com.example.kira.paymentservice.advice.exception.DataNotFoundException;
-import com.example.kira.paymentservice.data.dao.PaymentDao;
+import com.example.kira.paymentservice.data.dao.IPaymentDao;
 import com.example.kira.paymentservice.data.db.enums.PaymentMethod;
 import com.example.kira.paymentservice.data.db.model.Payment;
-import com.example.kira.paymentservice.data.db.repository.PaymentRepository;
+import com.example.kira.paymentservice.data.db.repository.IPaymentRepository;
 import com.example.kira.paymentservice.data.dto.ViewPaymentDto;
 import lombok.extern.slf4j.Slf4j;
 import org.json.JSONObject;
@@ -15,12 +15,12 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 @Slf4j
-public class PaymentDaoImpl implements PaymentDao {
+public class PaymentDaoImpl implements IPaymentDao {
 
-    private final PaymentRepository paymentRepository;
+    private final IPaymentRepository IPaymentRepository;
 
-    public PaymentDaoImpl(@Autowired PaymentRepository paymentRepository) {
-        this.paymentRepository = paymentRepository;
+    public PaymentDaoImpl(@Autowired IPaymentRepository IPaymentRepository) {
+        this.IPaymentRepository = IPaymentRepository;
     }
 
     @Override
@@ -54,7 +54,7 @@ public class PaymentDaoImpl implements PaymentDao {
         paymentEntity.setRazorpayPaymentId(payment.get("id"));
         paymentEntity.setRefundStatus(payment.get("refund_status") != null ? payment.get("refund_status").toString() : null);
 
-        Payment saved = paymentRepository.save(paymentEntity);
+        Payment saved = IPaymentRepository.save(paymentEntity);
         log.debug("Payment entity saved: {}", saved);
         log.debug("Raw Razorpay payment object: {}", payment);
 
@@ -73,7 +73,7 @@ public class PaymentDaoImpl implements PaymentDao {
     @Override
     public ViewPaymentDto getByPaymentId(String paymentId) {
         log.info("Fetching payment by paymentId={}", paymentId);
-        Payment payment = paymentRepository.findById(paymentId)
+        Payment payment = IPaymentRepository.findById(paymentId)
                 .orElseThrow(() -> {
                     log.warn("Payment not found for paymentId={}", paymentId);
                     return new DataNotFoundException("Payment not found");
@@ -86,7 +86,7 @@ public class PaymentDaoImpl implements PaymentDao {
         log.info("Updating payment with paymentId={}", dto.getPaymentId());
         Payment payment = new Payment();
         BeanUtils.copyProperties(dto, payment);
-        Payment saved = paymentRepository.save(payment);
+        Payment saved = IPaymentRepository.save(payment);
         log.debug("Updated payment entity: {}", saved);
         return mapToViewPaymentDto(saved);
     }

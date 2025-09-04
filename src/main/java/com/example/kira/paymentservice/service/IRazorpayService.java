@@ -5,7 +5,7 @@ import com.example.kira.paymentservice.data.dto.RequestDto;
 import com.razorpay.Payment;
 import com.razorpay.Refund;
 
-public interface RazorpayService {
+public interface IRazorpayService {
     String initiatePayment(RequestDto requestDto);
     Refund refund(RefundRequestDto request);
     Payment fetchPaymentStatus(String paymentId);
