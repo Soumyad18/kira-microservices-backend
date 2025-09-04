@@ -1,0 +1,198 @@
+# Application Configuration
+spring:
+  application:
+    name: kira.notificationservice
+  
+  # Disable Spring Cloud compatibility verifier
+  cloud:
+    compatibility-verifier:
+      enabled: false
+  
+  # MongoDB Configuration
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/kira_notifications
+      auto-index-creation: true
+    
+    # Redis Configuration
+    redis:
+      host: localhost
+      port: 6379
+      password: ""
+      database: 0
+      timeout: 2000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+          max-wait: -1ms
+  
+  # Kafka Configuration
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: notification-service
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      max-poll-records: 10
+      fetch-max-wait: 500ms
+      retry:
+        topic:
+          attempts: 5
+          delay: 1000ms
+          multiplier: 2.0
+          max-delay: 16000ms
+    listener:
+      ack-mode: manual
+  
+  # Email Configuration (SMTP)
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: bookmydocadm@gmail.com
+    password: "tqtx euky uwla pwgp"
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+  
+  # Cache Configuration
+  cache:
+    type: redis
+    redis:
+      time-to-live: 600000
+      cache-null-values: false
+
+# Server Configuration
+server:
+  port: 8080
+
+# JWT Configuration
+jwt:
+  secret: your-secret-key-here
+
+# Twilio Configuration
+twilio:
+  account-sid: ACf80e78665c68b41f396ef6302d4a3e8c
+  auth-token: 481a62b01bd4c180bc0f533cc2e76ec5
+  phone-number: +16268885721
+
+# Actuator Configuration
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+  tracing:
+    sampling:
+      probability: 1.0
+  zipkin:
+    tracing:
+      endpoint: http://localhost:9411/api/v2/spans
+
+# Service URLs
+services:
+  user-service:
+    url: http://localhost:8081
+  vendor-service:
+    url: http://localhost:8082
+
+# Admin Configuration
+admin:
+  default:
+    recipient-id: admin
+  contacts:
+    email: admin@company.com,support@company.com,alerts@company.com
+    phone: +1234567890,+1234567891
+    primary:
+      email: admin@company.com
+      phone: +1234567890
+
+# Resilience4j Configuration
+resilience4j:
+  circuitbreaker:
+    instances:
+      user-service:
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+      vendor-service:
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+  
+  retry:
+    instances:
+      notification:
+        max-attempts: 3
+        wait-duration: 2s
+        exponential-backoff-multiplier: 2
+      user-service:
+        max-attempts: 3
+        wait-duration: 1s
+      vendor-service:
+        max-attempts: 3
+        wait-duration: 1s
+  
+  timelimiter:
+    instances:
+      notification:
+        timeout-duration: 10s
+  
+  bulkhead:
+    instances:
+      notification:
+        max-concurrent-calls: 10
+        max-wait-duration: 5s
+
+# Rate Limiting Configuration
+rate-limit:
+  notification:
+    per-minute: 10
+  api:
+    per-minute: 100
+
+# OpenAPI/Swagger Configuration
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+    try-it-out-enabled: true
+  show-actuator: true
+
+# Logging Configuration
+logging:
+  file:
+    name: logs/kira-notificationservice.log
+  level:
+    root: INFO
+    com.example.kira.notificationservice: DEBUG
+    org.springframework.kafka: INFO
+    org.springframework.data.mongodb: INFO
+    org.springframework.data.redis: INFO
+    org.springframework.cache: INFO
+    org.springframework.security: INFO
+    org.springframework.cloud.openfeign: INFO
+    io.github.resilience4j: INFO
+    org.apache.kafka: INFO
+    org.mongodb.driver: INFO
+    io.lettuce.core: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n"
+  logback:
+    rollingpolicy:
+      max-file-size: 10MB
+      max-history: 30
+      total-size-cap: 1GB
