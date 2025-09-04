@@ -3,7 +3,6 @@ package com.example.kira.paymentservice.controller;
 import com.example.kira.paymentservice.data.dto.RefundRequestDto;
 import com.example.kira.paymentservice.data.dto.RequestDto;
 import com.example.kira.paymentservice.data.dto.ResponseDto;
-import com.example.kira.paymentservice.data.dto.UpiValidationRequestDto;
 import com.example.kira.paymentservice.service.PaymentService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;

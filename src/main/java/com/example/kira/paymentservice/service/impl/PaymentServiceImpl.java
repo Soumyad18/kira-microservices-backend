@@ -3,7 +3,6 @@ package com.example.kira.paymentservice.service.impl;
 import com.example.kira.paymentservice.data.dao.PaymentDao;
 import com.example.kira.paymentservice.data.dto.RefundRequestDto;
 import com.example.kira.paymentservice.data.dto.RequestDto;
-import com.example.kira.paymentservice.data.dto.UpiValidationRequestDto;
 import com.example.kira.paymentservice.data.dto.ViewPaymentDto;
 import com.example.kira.paymentservice.service.PaymentService;
 import com.example.kira.paymentservice.service.RazorpayService;
