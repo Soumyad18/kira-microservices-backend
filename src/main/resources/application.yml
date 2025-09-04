@@ -1,0 +1,27 @@
+spring:
+  application:
+    name: kira.authservice
+  datasource:
+    url: jdbc:postgresql://localhost:5432/Auth
+    username: postgres
+    password: Varshu18@postgres
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+    show-sql: true
+
+  security:
+    user:
+      name: admin
+      password: password
+jwt:
+  secret: yourSuperSecretKeyThatIsAtLeast256BitsLongForHS256Algorithm
+  expiration: 86400000 # 24 hours in milliseconds
+
+
