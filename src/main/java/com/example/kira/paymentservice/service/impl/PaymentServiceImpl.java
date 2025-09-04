@@ -46,14 +46,14 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     @Override
-    public ViewPaymentDto fetchPaymentStatus(String razorpayPaymentId, String order_id) {
+    public ViewPaymentDto fetchPaymentStatus(String razorpayPaymentId, String order_id, String customer_id) {
         log.info("Fetching payment status for razorpayPaymentId={} and orderId={}", razorpayPaymentId, order_id);
         Payment payment = razorpayService.fetchPaymentStatus(razorpayPaymentId);
         String status = payment.get("status");
         log.debug("Payment status from Razorpay: {}", status);
 
         if ("captured".equalsIgnoreCase(status)) {
-            ViewPaymentDto savedPayment = paymentDao.save(payment, order_id);
+            ViewPaymentDto savedPayment = paymentDao.save(payment, order_id,customer_id);
             log.info("Payment captured and saved. paymentId={}, orderId={}", razorpayPaymentId, order_id);
             return savedPayment;
         } else {

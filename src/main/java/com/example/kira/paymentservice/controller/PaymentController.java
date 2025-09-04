@@ -44,11 +44,11 @@ public class PaymentController {
     }
 
     @Operation(summary = "Get Payment Status", description = "Fetches the current status of a payment using Razorpay Payment ID and Order ID.")
-    @PostMapping("/status/{order_id}")
+    @PostMapping("/status/{order_id}/{customer_id}")
     public ResponseEntity<ResponseDto> getPaymentStatus(
             @Parameter(description = "Razorpay Payment ID", required = true) @RequestBody String razorpayPaymentId,
-            @Parameter(description = "Order ID", required = true) @PathVariable String order_id) {
-        return ResponseEntity.ok(new ResponseDto(false, paymentService.fetchPaymentStatus(razorpayPaymentId, order_id), "Payment Status Fetched"));
+            @Parameter(description = "Order ID", required = true) @PathVariable String order_id,@Parameter(description = "Customer ID", required = true) @PathVariable String customer_id) {
+        return ResponseEntity.ok(new ResponseDto(false, paymentService.fetchPaymentStatus(razorpayPaymentId, order_id,customer_id), "Payment Status Fetched"));
     }
 
     @Operation(summary = "Get Payment by ID", description = "Fetch payment details using Razorpay Payment ID.")

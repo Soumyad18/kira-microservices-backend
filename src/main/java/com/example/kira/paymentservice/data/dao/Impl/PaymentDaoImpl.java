@@ -12,7 +12,6 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
-import java.time.LocalDateTime;
 
 @Repository
 @Slf4j
@@ -25,13 +24,12 @@ public class PaymentDaoImpl implements PaymentDao {
     }
 
     @Override
-    public ViewPaymentDto save(com.razorpay.Payment payment, String order_id) {
+    public ViewPaymentDto save(com.razorpay.Payment payment, String order_id, String customer_id) {
         log.info("Saving payment for orderId={} with RazorpayPaymentId={}", order_id, payment.get("id"));
-
         Payment paymentEntity = new Payment();
         paymentEntity.setOrderId(order_id);
+        paymentEntity.setCustomerId(customer_id);
         paymentEntity.setRazorpayOrderId(getStringSafely(payment, "order_id"));
-
         Object amountObj = payment.get("amount");
         if (amountObj instanceof Integer) {
             paymentEntity.setAmount((Integer) amountObj);
@@ -54,8 +52,6 @@ public class PaymentDaoImpl implements PaymentDao {
         }
 
         paymentEntity.setRazorpayPaymentId(payment.get("id"));
-        paymentEntity.setCreatedAt(LocalDateTime.now());
-        paymentEntity.setUpdatedAt(LocalDateTime.now());
         paymentEntity.setRefundStatus(payment.get("refund_status") != null ? payment.get("refund_status").toString() : null);
 
         Payment saved = paymentRepository.save(paymentEntity);
@@ -104,6 +100,8 @@ public class PaymentDaoImpl implements PaymentDao {
         dto.setRazorpayPaymentId(payment.getRazorpayPaymentId());
         dto.setRazorpayOrderId(payment.getRazorpayOrderId());
         dto.setMethod(payment.getMethod());
+        dto.setCreatedBy(payment.getCreatedBy());
+        dto.setUpdatedBy(payment.getUpdatedBy());
         dto.setCreatedAt(payment.getCreatedAt());
         dto.setUpdatedAt(payment.getUpdatedAt());
         dto.setRefundStatus(payment.getRefundStatus());
