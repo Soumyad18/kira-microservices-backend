@@ -32,23 +32,22 @@ public class PaymentServiceImpl implements PaymentService {
         System.out.println(refund);
         ViewPaymentDto dto = paymentDao.getByPaymentId(request.getPaymentId());
         dto.setRefundStatus(refund.get("status"));
-        dto.setRefundId(refund.get("id"));
         return paymentDao.updatePayment(dto);
     }
 
     @Override
-    public ViewPaymentDto fetchPaymentStatus(String paymentId) {
-        com.razorpay.Payment payment = razorpayService.fetchPaymentStatus(paymentId);
+    public ViewPaymentDto fetchPaymentStatus(String razorpayPaymentId, String order_id) {
+        com.razorpay.Payment payment = razorpayService.fetchPaymentStatus(razorpayPaymentId);
         String status = payment.get("status");
         if("captured".equalsIgnoreCase(status)){
-           return paymentDao.save(payment);
+           return paymentDao.save(payment,order_id);
         }else{
             return null;
         }
     }
 
     @Override
-    public boolean validateUpi(UpiValidationRequestDto request) {
-        return razorpayService.validateUpi(request);
+    public ViewPaymentDto fetchPayment(String paymentId) {
+        return paymentDao.getByPaymentId(paymentId);
     }
 }

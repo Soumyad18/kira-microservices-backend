@@ -10,5 +10,4 @@ public interface RazorpayService {
     String initiatePayment(RequestDto requestDto);
     Refund refund(RefundRequestDto request);
     Payment fetchPaymentStatus(String paymentId);
-    boolean validateUpi(UpiValidationRequestDto request);
 }

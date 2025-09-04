@@ -12,10 +12,9 @@ public class ViewPaymentDto {
     private Integer amount;
     private String status;
     private String razorpayPaymentId;
+    private String razorpayOrderId;
     private PaymentMethod method;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
-    private String receipt;
-    private String refundId;
     private String refundStatus;
 }

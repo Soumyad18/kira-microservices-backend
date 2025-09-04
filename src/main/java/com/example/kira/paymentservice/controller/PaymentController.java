@@ -7,9 +7,7 @@ import com.example.kira.paymentservice.data.dto.UpiValidationRequestDto;
 import com.example.kira.paymentservice.service.PaymentService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController("/api/v1/payment")
 public class PaymentController {
@@ -29,13 +27,13 @@ public class PaymentController {
         return ResponseEntity.ok(new ResponseDto(false, paymentService.refund(requestDto), "Payment Refunded"));
     }
 
-    @PostMapping("/status")
-    public ResponseEntity<ResponseDto> getPaymentStatus(@RequestBody String paymentId) {
-        return ResponseEntity.ok(new ResponseDto(false, paymentService.fetchPaymentStatus(paymentId), "Payment Status Fetched"));
+    @PostMapping("/status/{order_id}")
+    public ResponseEntity<ResponseDto> getPaymentStatus(@RequestBody String razorpayPaymentId, @PathVariable String order_id) {
+        return ResponseEntity.ok(new ResponseDto(false, paymentService.fetchPaymentStatus(razorpayPaymentId,order_id), "Payment Status Fetched"));
     }
 
-    @PostMapping("/validate-upi")
-    public ResponseEntity<ResponseDto> validateUpi(@RequestBody UpiValidationRequestDto requestDto) {
-        return ResponseEntity.ok(new ResponseDto(false, paymentService.validateUpi(requestDto), "Upi Validated"));
+    @GetMapping("/get-payment-by-payment-id/{payment_id}")
+    public ResponseEntity<ResponseDto> getPaymentById(@PathVariable String payment_id) {
+        return ResponseEntity.ok(new ResponseDto(false, paymentService.fetchPayment(payment_id), "Payment Fetched"));
     }
 }

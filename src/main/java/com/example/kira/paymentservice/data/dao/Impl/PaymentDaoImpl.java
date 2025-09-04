@@ -11,9 +11,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
-import java.time.Instant;
 import java.time.LocalDateTime;
-import java.time.ZoneId;
 
 @Repository
 public class PaymentDaoImpl implements PaymentDao {
@@ -24,9 +22,10 @@ public class PaymentDaoImpl implements PaymentDao {
     }
 
     @Override
-    public ViewPaymentDto save(com.razorpay.Payment payment) {
+    public ViewPaymentDto save(com.razorpay.Payment payment, String order_id) {
         Payment paymentEntity = new Payment();
-        paymentEntity.setOrderId(getStringSafely(payment, "order_id"));
+        paymentEntity.setOrderId(order_id);
+        paymentEntity.setRazorpayOrderId(getStringSafely(payment, "order_id"));
         Object amountObj = payment.get("amount");
         if (amountObj instanceof Integer) {
             paymentEntity.setAmount((Integer) amountObj);
@@ -35,7 +34,6 @@ public class PaymentDaoImpl implements PaymentDao {
         } else {
             paymentEntity.setAmount(null);
         }
-
         paymentEntity.setStatus(getStringSafely(payment, "status"));
 
         String methodStr = getStringSafely(payment, "method");
@@ -46,21 +44,15 @@ public class PaymentDaoImpl implements PaymentDao {
         paymentEntity.setCreatedAt(LocalDateTime.now());
         paymentEntity.setUpdatedAt(LocalDateTime.now());
         paymentEntity.setRefundStatus(payment.get("refund_status").toString());
-        System.out.println(paymentEntity);
         Payment saved = paymentRepository.save(paymentEntity);
         System.out.println(saved);
-        return mapToViewPaymentDto(saved);
+        System.out.println(payment);
+        return mapToViewPaymentDto(paymentEntity);
     }
     private String getStringSafely(com.razorpay.Payment payment, String key) {
         Object val = payment.get(key);
         if (val == null || val == JSONObject.NULL) return null;
         return val.toString();
-    }
-    private Long getLong(com.razorpay.Payment payment, String key) {
-        Object val = payment.get(key);
-        if (val instanceof Long) return (Long) val;
-        if (val instanceof Integer) return ((Integer) val).longValue();
-        return null;
     }
 
 
@@ -85,6 +77,7 @@ public class PaymentDaoImpl implements PaymentDao {
         dto.setAmount(payment.getAmount());
         dto.setStatus(payment.getStatus());
         dto.setRazorpayPaymentId(payment.getRazorpayPaymentId());
+        dto.setRazorpayOrderId(payment.getRazorpayOrderId());
         dto.setMethod(payment.getMethod());
         dto.setCreatedAt(payment.getCreatedAt());
         dto.setUpdatedAt(payment.getUpdatedAt());

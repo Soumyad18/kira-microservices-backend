@@ -19,6 +19,7 @@ public class Payment{
     private Integer amount;
     private String status;
     private String razorpayPaymentId;
+    private String razorpayOrderId;
     private PaymentMethod method;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

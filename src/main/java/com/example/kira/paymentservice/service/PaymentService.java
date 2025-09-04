@@ -8,6 +8,6 @@ import com.example.kira.paymentservice.data.dto.ViewPaymentDto;
 public interface PaymentService {
     String initiatePayment(RequestDto requestDto);
     ViewPaymentDto refund(RefundRequestDto request);
-    ViewPaymentDto fetchPaymentStatus(String paymentId);
-    boolean validateUpi(UpiValidationRequestDto request);
+    ViewPaymentDto fetchPaymentStatus(String razorpayPaymentId, String order_id);
+    ViewPaymentDto fetchPayment(String paymentId);
 }
