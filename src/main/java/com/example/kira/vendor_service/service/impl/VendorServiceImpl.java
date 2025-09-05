@@ -409,6 +409,7 @@ public class VendorServiceImpl implements IvendorService {
         }
     }
 
+
     public VendorResponse completeVendorRegistrationFallback(String authorizationHeader, VendorProfileUpdateRequest request, Throwable t) {
         logger.error("Fallback method triggered for vendor registration due to: {}", t.getMessage(), t);
 
@@ -470,5 +471,41 @@ public class VendorServiceImpl implements IvendorService {
         logger.warn("Notification fallback triggered for vendor {}. Notification will be retried later.", vendor.getVendorId());
         // You might want to queue the notification for retry or log it for manual processing
     }
+
+    @Override
+    public VendorResponse updateVendorStatus(String vendorId, String vendorStatus) {
+
+        try {
+            VendorDetails vendorDetails = vendorDAO.findByVendorId(vendorId)
+                    .orElseThrow(() -> new DataNotFoundException("vendor Not found"));
+
+            if (vendorDetails.getStatus().equals("ACTIVE")) {
+                throw new InvalidVendorStatusException("vendor status already in active");
+            }
+            if(vendorDetails.getStatus().equalsIgnoreCase("pending") && vendorStatus.equalsIgnoreCase("pending")){
+                throw new InvalidVendorStatusException("vendor status already is pending");
+            }
+
+            if ((vendorDetails.getStatus().equalsIgnoreCase("ACTIVE") || vendorDetails.getStatus().equalsIgnoreCase("INACTIVE")) &&
+                    vendorStatus.equalsIgnoreCase("PENDING")) {
+                throw new InvalidVendorStatusException("Cannot change vendor status from " +
+                        vendorDetails.getStatus() + " to " + vendorStatus);
+            }
+
+
+            vendorDetails.setStatus(vendorStatus); // use passed status here or keep "ACTIVE"
+            VendorDetails save = vendorDAO.save(vendorDetails);
+
+            VendorResponse vendorResponse = new VendorResponse();
+            BeanUtils.copyProperties(save, vendorResponse);  // copy from saved entity
+
+            return vendorResponse;
+
+        } catch (DataNotFoundException | InvalidVendorStatusException exception) {
+            logger.error("Failed to update vendor status: {}", exception.getMessage());
+            throw exception;
+        }
+    }
+
 
 }

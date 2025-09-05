@@ -1,5 +1,6 @@
 package com.example.kira.vendor_service.data.dto;
 
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -26,7 +27,10 @@ public class VendorProfileUpdateRequest {
     @NotNull(message = "Mobile number is mandatory")
     private Long mobileNumber;
 
+    @NotNull(message = "email is mandatory")
+    @Email
     private String emailId;
+
 
     private String password;
 

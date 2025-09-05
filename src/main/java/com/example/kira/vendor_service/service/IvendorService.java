@@ -18,4 +18,6 @@ public interface IvendorService {
    public VendorPageResponse getAllVendorsDetails(VendorPageRequest pageRequest);
     VendorResponse getVendorById(String id);
     List<VendorResponse> getVendorByStatus(String status);
+
+    VendorResponse updateVendorStatus(String vendorId, String vendorStatus);
 }

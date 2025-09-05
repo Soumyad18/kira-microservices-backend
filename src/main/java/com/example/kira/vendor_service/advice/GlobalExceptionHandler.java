@@ -41,4 +41,9 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(exception.getMessage(),HttpStatus.BAD_REQUEST);
     }
 
+    @ExceptionHandler(InvalidVendorStatusException.class)
+    public ResponseEntity<String> invalidVendorStatus(InvalidVendorStatusException exception){
+        return new ResponseEntity<>(exception.getMessage(),HttpStatus.BAD_REQUEST);
+    }
+
 }

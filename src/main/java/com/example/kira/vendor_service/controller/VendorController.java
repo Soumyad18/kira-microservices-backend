@@ -19,6 +19,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.awt.*;
 import java.util.List;
 
 @RestController
@@ -151,7 +152,7 @@ public class VendorController {
     @GetMapping("/getVendorsByStatus")
     @Operation(
             summary = "Get vendors by status",
-            description = "Retrieve vendors filtered by status (PENDING, APPROVE, REJECT). Admin authorization required."
+            description = "Retrieve vendors filtered by status (PENDING, ACTIVE, INACTIVE). Admin authorization required."
     )
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Vendors retrieved successfully",
@@ -169,5 +170,18 @@ public class VendorController {
 
         List<VendorResponse> vendorByStatus = vendorService.getVendorByStatus(status);
         return new ResponseEntity<>(vendorByStatus, HttpStatus.OK);
+    }
+
+    @PatchMapping("/activateVendor")
+    @Operation(
+            summary = "update vendor status",
+            description = "update the vendor status from pending to active and active to inactive vice versa "
+
+
+    )
+    public ResponseEntity<VendorResponse> updateVendorStatus(@RequestParam String vendorId, @RequestParam String vendorStatus){
+        VendorResponse vendorResponse = vendorService.updateVendorStatus(vendorId, vendorStatus);
+
+        return  new ResponseEntity<>(vendorResponse,HttpStatus.OK);
     }
 }
