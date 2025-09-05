@@ -1,7 +1,6 @@
 package com.example.kira.authservice.controller;
 
 import com.example.kira.authservice.data.dto.ActivationRequestDTO;
-import com.example.kira.authservice.data.dto.ActivationResponseDTO;
 import com.example.kira.authservice.service.ActivationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,7 +20,7 @@ public class ActivationController {
     }
 
     @PostMapping("/activate")
-    public ResponseEntity<ActivationResponseDTO> activateUser(@RequestBody ActivationRequestDTO activationRequest) {
+    public ResponseEntity<?> activateUser(@RequestBody ActivationRequestDTO activationRequest) {
         try {
             String userId = activationRequest.getUserId();
             String email = activationRequest.getEmail();
@@ -30,49 +29,53 @@ public class ActivationController {
 
             if ((userId == null || userId.trim().isEmpty()) &&
                     (email == null || email.trim().isEmpty())) {
-                ActivationResponseDTO response = new ActivationResponseDTO(
-                        false,
-                        "Either userId or email must be provided",
-                        "BAD_REQUEST"
-                );
-                return ResponseEntity.badRequest().body(response);
+                return ResponseEntity.badRequest().body("Either userId or email must be provided");
             }
 
             ActivationService.ActivationResult result = activationService.activateUser(userId, email);
 
             if (result.isSuccess()) {
-                ActivationResponseDTO response = new ActivationResponseDTO(
-                        true,
-                        "User activated successfully. You can now login.",
-                        "ACTIVATED"
-                );
-                return ResponseEntity.ok().body(response);
+                return ResponseEntity.ok().body("User activated successfully. You can now login.");
             } else {
-                String status = "FAILED";
+                // Return specific messages based on the failure reason
                 if ("User already activated".equals(result.getMessage())) {
-                    status = "ALREADY_ACTIVATED";
+                    return ResponseEntity.badRequest().body("User already activated");
                 } else if ("User not found".equals(result.getMessage())) {
-                    status = "NOT_FOUND";
+                    return ResponseEntity.badRequest().body("User not found");
                 } else if ("Invalid user ID format".equals(result.getMessage())) {
-                    status = "INVALID_ID";
+                    return ResponseEntity.badRequest().body("Invalid user ID format");
+                } else {
+                    return ResponseEntity.badRequest().body(result.getMessage());
                 }
-
-                ActivationResponseDTO response = new ActivationResponseDTO(
-                        false,
-                        result.getMessage(),
-                        status
-                );
-                return ResponseEntity.badRequest().body(response);
             }
 
         } catch (Exception e) {
             logger.error("Error in activation endpoint", e);
-            ActivationResponseDTO response = new ActivationResponseDTO(
-                    false,
-                    "Failed to activate user: " + e.getMessage(),
-                    "SERVER_ERROR"
-            );
-            return ResponseEntity.internalServerError().body(response);
+            return ResponseEntity.internalServerError().body("Failed to activate user: " + e.getMessage());
+        }
+    }
+
+    // Alternative endpoint for email-only activation (if needed)
+    @PostMapping("/activate/email")
+    public ResponseEntity<?> activateUserByEmail(@RequestParam String email) {
+        try {
+            logger.debug("Email activation request received: {}", email);
+
+            if (email == null || email.trim().isEmpty()) {
+                return ResponseEntity.badRequest().body("Email must be provided");
+            }
+
+            ActivationService.ActivationResult result = activationService.activateUser(null, email);
+
+            if (result.isSuccess()) {
+                return ResponseEntity.ok().body("User activated successfully. You can now login.");
+            } else {
+                return ResponseEntity.badRequest().body(result.getMessage());
+            }
+
+        } catch (Exception e) {
+            logger.error("Error in email activation endpoint", e);
+            return ResponseEntity.internalServerError().body("Failed to activate user: " + e.getMessage());
         }
     }
 }

@@ -10,7 +10,7 @@ import com.example.kira.authservice.data.db.repository.IRoleRepository;
 import com.example.kira.authservice.data.dto.RegisterRequestDTO;
 import com.example.kira.authservice.data.dto.RoleResponseDTO;
 import com.example.kira.authservice.data.dto.UserResponseDTO;
-import com.example.kira.authservice.service.UserService;
+import com.example.kira.authservice.service.IUserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -23,16 +23,16 @@ import java.util.stream.Collectors;
 
 @Service
 @Transactional
-public class UserServiceImpl implements UserService {
+public class IUserServiceImpl implements IUserService {
 
-    private static final Logger logger = LoggerFactory.getLogger(UserServiceImpl.class);
+    private static final Logger logger = LoggerFactory.getLogger(IUserServiceImpl.class);
 
     private final IUserDao IUserDao;
     private final IRoleRepository IRoleRepository;
     private final PasswordEncoder passwordEncoder;
 
-    public UserServiceImpl(IUserDao IUserDao, IRoleRepository IRoleRepository,
-                           PasswordEncoder passwordEncoder) {
+    public IUserServiceImpl(IUserDao IUserDao, IRoleRepository IRoleRepository,
+                            PasswordEncoder passwordEncoder) {
         this.IUserDao = IUserDao;
         this.IRoleRepository = IRoleRepository;
         this.passwordEncoder = passwordEncoder;

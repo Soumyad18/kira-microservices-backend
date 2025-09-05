@@ -71,4 +71,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
         filterChain.doFilter(request, response);
     }
+    // Add this method to your existing JwtAuthenticationFilter
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        String path = request.getServletPath();
+        // Don't filter refresh token endpoint
+        return "/api/v1/auth/login/refreshtoken".equals(path);
+    }
 }

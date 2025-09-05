@@ -1,11 +1,11 @@
 package com.example.kira.authservice.util;
 
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.stereotype.Component;
 
@@ -40,33 +40,46 @@ public class JwtTokenUtil {
                 .subject(email)
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis() + expiration))
-                .signWith(getSigningKey(), Jwts.SIG.HS256)
+                .signWith(getSigningKey())
                 .compact();
     }
 
-    public Claims extractAllClaims(String token) {
+    public Claims extractAllClaims(String token) throws ExpiredJwtException {
         return Jwts.parser()
-                .verifyWith((SecretKey) getSigningKey())
+                .verifyWith(getSigningKey())
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();
     }
-    public String getUsernameFromToken(String token) {
+
+    public String getUsernameFromToken(String token) throws ExpiredJwtException {
         return extractAllClaims(token).getSubject();
     }
 
-    public String getUserIdFromToken(String token) {
+    public String getUserIdFromToken(String token) throws ExpiredJwtException {
         return extractAllClaims(token).get("userId", String.class);
     }
 
-    public String getEmailFromToken(String token) {
+    public String getEmailFromToken(String token) throws ExpiredJwtException {
         return extractAllClaims(token).get("email", String.class);
     }
 
     @SuppressWarnings("unchecked")
-    public List<String> getRolesFromToken(String token) {
+    public List<String> getRolesFromToken(String token) throws ExpiredJwtException {
         return extractAllClaims(token).get("roles", List.class);
     }
+
+    public boolean isTokenExpired(String token) {
+        try {
+            Claims claims = extractAllClaims(token);
+            return claims.getExpiration().before(new Date());
+        } catch (ExpiredJwtException e) {
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     public boolean validateToken(String token) {
         try {
             Claims claims = extractAllClaims(token);
@@ -76,14 +89,30 @@ public class JwtTokenUtil {
         }
     }
 
-    public List<GrantedAuthority> getAuthoritiesFromToken(String token) {
-        List<String> roles = getRolesFromToken(token);
-        return roles.stream()
-                .map(SimpleGrantedAuthority::new)
-                .collect(Collectors.toList());
+    public List<SimpleGrantedAuthority> getAuthoritiesFromToken(String token) {
+        try {
+            List<String> roles = getRolesFromToken(token);
+            return roles.stream()
+                    .map(SimpleGrantedAuthority::new)
+                    .collect(Collectors.toList());
+        } catch (ExpiredJwtException e) {
+            // Even if expired, we can extract roles for refresh purpose
+            @SuppressWarnings("unchecked")
+            List<String> roles = e.getClaims().get("roles", List.class);
+            return roles.stream()
+                    .map(SimpleGrantedAuthority::new)
+                    .collect(Collectors.toList());
+        }
     }
 
-    private boolean isTokenExpired(String token) {
-        return extractAllClaims(token).getExpiration().before(new Date());
+    public Date getExpirationDateFromToken(String token) {
+        try {
+            Claims claims = extractAllClaims(token);
+            return claims.getExpiration();
+        } catch (ExpiredJwtException e) {
+            return e.getClaims().getExpiration();
+        } catch (Exception e) {
+            return null;
+        }
     }
 }

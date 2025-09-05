@@ -20,8 +20,18 @@ spring:
     user:
       name: admin
       password: password
+#jwt:
+#  secret: your-very-strong-secret-key-that-is-at-least-256-bits-long
+#  expiration: 60000          # 1 minute in milliseconds
+#  refresh-expiration: 60000 # 7 days in milliseconds
 jwt:
-  secret: yourSuperSecretKeyThatIsAtLeast256BitsLongForHS256Algorithm
-  expiration: 86400000 # 24 hours in milliseconds
+  secret: 4d7a9f8c2b1e0a6d5c3f9e8a7b6c4d1f0e9d8c7b6a5f4e3d2c1b0a9f8e7d6c5
+  expiration: 604800000          # 7 days in milliseconds
+  refresh-expiration: 15552000000 # ~6 months in milliseconds
+
+
+
+
+
 
 

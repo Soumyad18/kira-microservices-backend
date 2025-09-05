@@ -61,6 +61,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/auth/login").permitAll()
                         .requestMatchers("/api/v1/auth/register").permitAll()
                         .requestMatchers("/api/v1/auth/activate").permitAll()
+                        .requestMatchers("/api/v1/auth/activate/**").permitAll()
+                        .requestMatchers("/api/v1/auth/login/refreshtoken").permitAll()
                         .requestMatchers("/api/v1/auth/health").permitAll()
                         .anyRequest().authenticated()
                 )
