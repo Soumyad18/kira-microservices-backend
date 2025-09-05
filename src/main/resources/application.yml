@@ -1,0 +1,78 @@
+spring:
+  application:
+    name: catalog-service
+    description: Catalog Service for managing product catalogs
+
+  # --- Cache Configuration ---
+  cache:
+    type: redis                             # Use Redis as cache provider
+    redis:
+      time-to-live: 600000                 # Cache TTL in milliseconds (10 mins)
+      cache-null-values: false             # Do not cache null responses
+      key-prefix: "catalog:"               # Redis key prefix to avoid clashes
+      use-key-prefix: true                 # Enable key prefixing globally
+      enable-statistics: true              # Enable cache stats (for monitoring)
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6996}
+      timeout: 10000ms
+      connect-timeout: 20000ms
+
+# ---Feign Configuration ---
+feign:
+  client:
+    config:
+      default:
+        connectTimeout: 5000
+        readTimeout: 15000
+
+
+# --- Server Configuration ---
+server:
+  port: 8080
+
+# --- Logging Configuration ---
+logging:
+  level:
+    ROOT: INFO
+    org.springframework.web: INFO
+    org.springframework.data: INFO
+    org.springframework.cache: DEBUG
+    org.springframework.transaction: DEBUG
+    org.hibernate: INFO
+    org.mongodb.driver: INFO
+    com.example.kira.catalogservice: DEBUG
+  file:
+    name: logs/catalog-service.log
+  logback:
+    rollingpolicy:
+      max-file-size: 10MB
+      max-history: 7
+
+# --- External Service Configuration ---
+app:
+  services:
+    productservice:
+      url: http://localhost:8081  # FQDN of Product Service
+
+# --- Management / Actuator ---
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,env
+  endpoint:
+    health:
+      show-details: always
+      show-components: always
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include:
+            - redis
+
+# --- Swagger / OpenAPI ---
+springdoc:
+  show-actuator: true
