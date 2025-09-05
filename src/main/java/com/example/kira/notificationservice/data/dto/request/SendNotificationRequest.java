@@ -16,12 +16,12 @@ import java.util.Map;
 @Schema(description = "Request to send a direct notification")
 public class SendNotificationRequest {
     
-    @Schema(description = "Type of event triggering the notification", example = "user.registration")
+    @Schema(description = "Type of event triggering the notification", example = "customer.registration")
     @NotBlank
     @ValidEventType
     private String eventType;
     
-    @Schema(description = "Unique identifier of the notification recipient", example = "user123")
+    @Schema(description = "Unique identifier of the notification recipient", example = "customer123")
     @NotBlank
     @jakarta.validation.constraints.Size(min = 1, max = 255)
     private String recipientId;
@@ -34,7 +34,7 @@ public class SendNotificationRequest {
     @NotEmpty
     private List<Channel> channels;
     
-    @Schema(description = "Notification payload data", example = "{\"userName\": \"John Doe\", \"message\": \"Welcome!\"}")
+    @Schema(description = "Notification payload data", example = "{\"customerName\": \"John Doe\", \"message\": \"Welcome!\"}")
     @NotNull
     private Map<String, Object> payload;
 }

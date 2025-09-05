@@ -75,7 +75,7 @@ public class EventController {
     }
     
     private String getTopicForEvent(String eventType) {
-        if (eventType.startsWith("user.")) return "user.events";
+        if (eventType.startsWith("customer.")) return "customer.events";
         if (eventType.startsWith("order.")) return "order.events";
         if (eventType.startsWith("payment.")) return "payment.events";
         if (eventType.startsWith("product.")) return "product.events";

@@ -241,8 +241,8 @@ public class NotificationServiceImpl implements NotificationService {
         
         return switch (role) {
             case CUSTOMER -> {
-                Object userId = payload.get("userId");
-                yield userId != null ? userId.toString() : null;
+                Object customerId = payload.get("customerId");
+                yield customerId != null ? customerId.toString() : null;
             }
             case VENDOR -> {
                 Object vendorId = payload.get("vendorId");

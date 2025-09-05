@@ -90,8 +90,8 @@ public class RedisConfig {
         // Cache-specific configurations
         Map<String, RedisCacheConfiguration> cacheConfigurations = new HashMap<>();
         
-        // User contacts cache - 5 minutes TTL
-        cacheConfigurations.put("userContacts", defaultConfig.entryTtl(Duration.ofMinutes(5)));
+        // Customer contacts cache - 5 minutes TTL
+        cacheConfigurations.put("customerContacts", defaultConfig.entryTtl(Duration.ofMinutes(5)));
         
         // Vendor contacts cache - 5 minutes TTL
         cacheConfigurations.put("vendorContacts", defaultConfig.entryTtl(Duration.ofMinutes(5)));

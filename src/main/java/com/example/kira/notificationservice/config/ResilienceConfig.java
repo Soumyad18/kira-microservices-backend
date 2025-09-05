@@ -58,7 +58,7 @@ public class ResilienceConfig {
     }
     
     @Bean
-    public CircuitBreaker userServiceCircuitBreaker() {
+    public CircuitBreaker customerServiceCircuitBreaker() {
         CircuitBreakerConfig config = CircuitBreakerConfig.custom()
             .failureRateThreshold(60)
             .waitDurationInOpenState(Duration.ofSeconds(20))
@@ -66,7 +66,7 @@ public class ResilienceConfig {
             .minimumNumberOfCalls(3)
             .build();
         
-        return CircuitBreaker.of("user-service", config);
+        return CircuitBreaker.of("customer-service", config);
     }
     
     @Bean
@@ -82,13 +82,13 @@ public class ResilienceConfig {
     }
     
     @Bean
-    public Retry userServiceRetry() {
+    public Retry customerServiceRetry() {
         RetryConfig config = RetryConfig.custom()
             .maxAttempts(2)
             .waitDuration(Duration.ofSeconds(1))
             .build();
         
-        return Retry.of("user-service", config);
+        return Retry.of("customer-service", config);
     }
     
     @Bean

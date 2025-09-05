@@ -1,12 +1,12 @@
 package com.example.kira.notificationservice.controller;
 
-import com.example.kira.notificationservice.data.dao.NotificationDao;
 import com.example.kira.notificationservice.service.provider.EmailProvider;
 import com.example.kira.notificationservice.service.provider.SmsProvider;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.kafka.core.KafkaTemplate;
@@ -25,7 +25,7 @@ public class HealthController {
     private final EmailProvider emailProvider;
     private final SmsProvider smsProvider;
     private final RedisTemplate<String, Object> redisTemplate;
-    private final NotificationDao notificationDao;
+    private final MongoTemplate mongoTemplate;
     private final KafkaTemplate<String, Object> kafkaTemplate;
     
     @Operation(
@@ -67,7 +67,7 @@ public class HealthController {
     
     private boolean isMongoHealthy() {
         try {
-            notificationDao.findByStatus(com.example.kira.notificationservice.data.db.enums.NotificationStatus.PENDING);
+            mongoTemplate.getDb().runCommand(new org.bson.Document("ping", 1));
             return true;
         } catch (Exception e) {
             return false;

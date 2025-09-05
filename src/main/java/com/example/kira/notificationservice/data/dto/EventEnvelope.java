@@ -19,7 +19,7 @@ public class EventEnvelope {
     @NotNull
     private UUID eventId;
     
-    @Schema(description = "Type of the event", example = "user.registration")
+    @Schema(description = "Type of the event", example = "customer.registration")
     @NotBlank
     @ValidEventType
     private String eventType;
@@ -28,11 +28,11 @@ public class EventEnvelope {
     @NotNull
     private Instant occurredAt;
     
-    @Schema(description = "Service that generated the event", example = "user-service")
+    @Schema(description = "Service that generated the event", example = "customer-service")
     @NotBlank
     private String sourceService;
     
-    @Schema(description = "Event payload containing relevant data", example = "{\"userId\": \"123\", \"email\": \"user@example.com\"}")
+    @Schema(description = "Event payload containing relevant data", example = "{\"customerId\": \"123\", \"email\": \"customer@example.com\"}")
     @NotNull
     private Map<String, Object> payload;
     

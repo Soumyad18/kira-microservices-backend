@@ -61,7 +61,7 @@ public class NotificationMappingService {
         Map<EventType, NotificationMapping> map = new HashMap<>();
         
         // Standard mappings
-        map.put(EventType.USER_SIGNUP, new NotificationMapping(EventType.USER_SIGNUP, List.of(Role.CUSTOMER), List.of(Channel.EMAIL), List.of("WELCOME_EMAIL")));
+        map.put(EventType.CUSTOMER_REGISTRATION, new NotificationMapping(EventType.CUSTOMER_REGISTRATION, List.of(Role.CUSTOMER), List.of(Channel.EMAIL), List.of("WELCOME_EMAIL")));
         map.put(EventType.ORDER_CREATED, new NotificationMapping(EventType.ORDER_CREATED, List.of(Role.CUSTOMER, Role.VENDOR), List.of(Channel.EMAIL), List.of("ORDER_CREATED_EMAIL")));
         map.put(EventType.ORDER_CANCELED, new NotificationMapping(EventType.ORDER_CANCELED, List.of(Role.CUSTOMER, Role.VENDOR), List.of(Channel.EMAIL), List.of("ORDER_CANCELED_EMAIL")));
         map.put(EventType.ORDER_SHIPPED, new NotificationMapping(EventType.ORDER_SHIPPED, List.of(Role.CUSTOMER), List.of(Channel.EMAIL), List.of("ORDER_SHIPPED_EMAIL")));

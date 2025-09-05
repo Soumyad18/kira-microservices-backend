@@ -36,7 +36,7 @@ A high-performance, enterprise-grade notification microservice built with Spring
                                 │                        │
                                 ▼                        ▼
 ┌─────────────────┐    ┌──────────────────┐    ┌─────────────────┐
-│   User/Vendor   │    │   MongoDB Store  │    │ Event Consumers │
+│ Customer/Vendor │    │   MongoDB Store  │    │ Event Consumers │
 │    Services     │    │                  │    │                 │
 └─────────────────┘    └──────────────────┘    └─────────────────┘
                                                          │
@@ -127,7 +127,7 @@ SPRING_MAIL_PASSWORD=your_app_password
 ```
 
 ### Kafka Topics
-- `user.events` - User lifecycle events
+- `customer.events` - Customer lifecycle events
 - `order.events` - Order processing events
 - `payment.events` - Payment notifications
 - `product.events` - Product updates
@@ -185,7 +185,7 @@ mvn verify                  # Full test suite
 
 ### Authentication
 - JWT-based authentication
-- Role-based access control (ADMIN, USER, VENDOR)
+- Role-based access control (ADMIN, CUSTOMER, VENDOR)
 - Secure API endpoints
 
 ### Data Protection

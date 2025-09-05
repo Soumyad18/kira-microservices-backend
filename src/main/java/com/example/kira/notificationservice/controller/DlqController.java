@@ -61,7 +61,7 @@ public class DlqController {
         // This would typically query metrics or database for DLQ statistics
         Map<String, Object> stats = Map.of(
             "dlqTopics", Map.of(
-                "user.events.DLT", "Active",
+                "customer.events.DLT", "Active",
                 "order.events.DLT", "Active", 
                 "payment.events.DLT", "Active",
                 "product.events.DLT", "Active",

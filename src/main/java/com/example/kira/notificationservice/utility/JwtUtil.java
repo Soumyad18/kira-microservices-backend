@@ -12,20 +12,20 @@ import org.springframework.stereotype.Component;
 @Component
 public class JwtUtil {
     
-    public String getCurrentUserId() {
+    public String getCurrentCustomerId() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth != null && auth.getPrincipal() instanceof String token) {
             try {
                 DecodedJWT jwt = JWT.decode(token);
                 return jwt.getSubject();
             } catch (Exception e) {
-                log.error("Failed to extract user ID from JWT", e);
+                log.error("Failed to extract customer ID from JWT", e);
             }
         }
         return null;
     }
     
-    public Role getCurrentUserRole() {
+    public Role getCurrentRole() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth != null && auth.getPrincipal() instanceof String token) {
             try {
@@ -39,12 +39,12 @@ public class JwtUtil {
         return null;
     }
     
-    public String getCurrentUserIdFromToken(String token) {
+    public String getCurrentCustomerIdFromToken(String token) {
         try {
             DecodedJWT jwt = JWT.decode(token);
             return jwt.getSubject();
         } catch (Exception e) {
-            log.error("Failed to extract user ID from token", e);
+            log.error("Failed to extract customer ID from token", e);
             return null;
         }
     }

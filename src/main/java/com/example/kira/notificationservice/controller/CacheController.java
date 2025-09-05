@@ -26,13 +26,13 @@ public class CacheController {
     private final ContactResolutionService contactResolutionService;
     private final CacheManager cacheManager;
     
-    @Operation(summary = "Evict User Cache", description = "Clear cache entries for a specific user")
+    @Operation(summary = "Evict Customer Cache", description = "Clear cache entries for a specific customer")
     @ApiResponse(responseCode = "200", description = "Cache evicted successfully")
-    @DeleteMapping("/contacts/user/{userId}")
-    public ResponseEntity<Void> evictUserCache(
-        @Parameter(description = "User ID", required = true) @PathVariable String userId) {
-        contactResolutionService.evictUserEmailCache(userId);
-        contactResolutionService.evictUserPhoneCache(userId);
+    @DeleteMapping("/contacts/customer/{customerId}")
+    public ResponseEntity<Void> evictCustomerCache(
+        @Parameter(description = "Customer ID", required = true) @PathVariable String customerId) {
+        contactResolutionService.evictCustomerEmailCache(customerId);
+        contactResolutionService.evictCustomerPhoneCache(customerId);
         return ResponseEntity.ok().build();
     }
     
@@ -61,7 +61,7 @@ public class CacheController {
     public ResponseEntity<Map<String, Object>> getCacheStats() {
         Map<String, Object> stats = Map.of(
             "cacheNames", cacheManager.getCacheNames(),
-            "userContactsExists", Objects.requireNonNull(cacheManager.getCache("userContacts")).getName(),
+            "customerContactsExists", Objects.requireNonNull(cacheManager.getCache("customerContacts")).getName(),
             "vendorContactsExists", Objects.requireNonNull(cacheManager.getCache("vendorContacts")).getName(),
             "eventMappingsExists", Objects.requireNonNull(cacheManager.getCache("eventMappings")).getName()
         );

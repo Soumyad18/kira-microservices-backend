@@ -23,7 +23,7 @@ public class EventConsumer {
     private final MetricsService metricsService;
     private final DlqService dlqService;
     
-    @KafkaListener(topics = {"user.events", "order.events", "payment.events", "product.events", "system.events"})
+    @KafkaListener(topics = {"customer.events", "order.events", "payment.events", "product.events", "system.events"})
     public void handleEvent(@Payload EventEnvelope event, 
                            @Header(KafkaHeaders.RECEIVED_TOPIC) String topic,
                            @Header(KafkaHeaders.RECEIVED_PARTITION) int partition,

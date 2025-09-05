@@ -72,8 +72,8 @@ public class MetricsService {
         getOrCreateCounter("notification.delivery.rate", "channel", channel.name(), "delivered", String.valueOf(delivered)).increment();
     }
     
-    public void recordUserEngagement(String userId, EventType eventType) {
-        getOrCreateCounter("user.engagement", "user_id", userId, "event_type", eventType.getValue()).increment();
+    public void recordCustomerEngagement(String customerId, EventType eventType) {
+        getOrCreateCounter("customer.engagement", "customer_id", customerId, "event_type", eventType.getValue()).increment();
     }
     
     public void recordChannelPreference(Channel channel, Role role) {

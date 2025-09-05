@@ -19,7 +19,7 @@ public class NotificationResponse {
     private UUID id;
     @Schema(description = "Event type that triggered this notification")
     private EventType eventType;
-    @Schema(description = "Recipient identifier", example = "user123")
+    @Schema(description = "Recipient identifier", example = "customer123")
     private String recipientId;
     @Schema(description = "Resolved recipient role")
     private Role resolvedRole;

@@ -38,11 +38,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 Algorithm algorithm = Algorithm.HMAC256(jwtSecret);
                 DecodedJWT jwt = JWT.require(algorithm).build().verify(token);
                 
-                String userId = jwt.getSubject();
+                String customerId = jwt.getSubject();
                 String role = jwt.getClaim("role").asString();
                 
-                if (userId == null || role == null) {
-                    log.warn("JWT missing required claims: userId={}, role={}", userId, role);
+                if (customerId == null || role == null) {
+                    log.warn("JWT missing required claims: customerId={}, role={}", customerId, role);
                     filterChain.doFilter(request, response);
                     return;
                 }

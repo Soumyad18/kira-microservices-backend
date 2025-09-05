@@ -22,7 +22,7 @@ public class DlqConsumer {
     private final ObjectMapper objectMapper;
     
     @KafkaListener(topics = {
-        "user.events.DLT", 
+        "customer.events.DLT", 
         "order.events.DLT", 
         "payment.events.DLT", 
         "product.events.DLT", 

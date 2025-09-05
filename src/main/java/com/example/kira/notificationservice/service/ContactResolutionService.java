@@ -1,6 +1,6 @@
 package com.example.kira.notificationservice.service;
 
-import com.example.kira.notificationservice.client.UserServiceClient;
+import com.example.kira.notificationservice.client.CustomerServiceClient;
 import com.example.kira.notificationservice.client.VendorServiceClient;
 import com.example.kira.notificationservice.data.db.enums.Channel;
 import com.example.kira.notificationservice.data.db.enums.Role;
@@ -17,7 +17,7 @@ import java.util.regex.Pattern;
 @RequiredArgsConstructor
 public class ContactResolutionService {
     
-    private final UserServiceClient userServiceClient;
+    private final CustomerServiceClient customerServiceClient;
     private final VendorServiceClient vendorServiceClient;
     private final AdminContactService adminContactService;
     
@@ -38,21 +38,21 @@ public class ContactResolutionService {
         }
     }
     
-    @Cacheable(value = "userContacts", key = "#userId + '_' + #channel")
-    private String resolveCustomerContact(String userId, Channel channel) {
+    @Cacheable(value = "customerContacts", key = "#customerId + '_' + #channel")
+    private String resolveCustomerContact(String customerId, Channel channel) {
         try {
-            UserServiceClient.UserContact contact = userServiceClient.getUserContact(userId);
+            CustomerServiceClient.CustomerContact contact = customerServiceClient.getCustomerContact(customerId);
             String resolvedContact = channel == Channel.EMAIL ? contact.email() : contact.phone();
             
             if (isValidContact(resolvedContact, channel)) {
                 return resolvedContact;
             } else {
-                log.warn("Invalid contact format for user {}: {}", userId, resolvedContact);
-                return getFallbackContact(userId, channel);
+                log.warn("Invalid contact format for customer {}: {}", customerId, resolvedContact);
+                return getFallbackContact(customerId, channel);
             }
         } catch (Exception e) {
-            log.warn("Failed to resolve customer contact for {}, using fallback", userId, e);
-            return getFallbackContact(userId, channel);
+            log.warn("Failed to resolve customer contact for {}, using fallback", customerId, e);
+            return getFallbackContact(customerId, channel);
         }
     }
     
@@ -100,14 +100,14 @@ public class ContactResolutionService {
         return adminContactService.getPrimaryAdminContact(channel);
     }
     
-    @CacheEvict(value = "userContacts", key = "#userId + '_EMAIL'")
-    public void evictUserEmailCache(String userId) {
-        // Cache eviction method for user email
+    @CacheEvict(value = "customerContacts", key = "#customerId + '_EMAIL'")
+    public void evictCustomerEmailCache(String customerId) {
+        // Cache eviction method for customer email
     }
     
-    @CacheEvict(value = "userContacts", key = "#userId + '_SMS'")
-    public void evictUserPhoneCache(String userId) {
-        // Cache eviction method for user phone
+    @CacheEvict(value = "customerContacts", key = "#customerId + '_SMS'")
+    public void evictCustomerPhoneCache(String customerId) {
+        // Cache eviction method for customer phone
     }
     
     @CacheEvict(value = "vendorContacts", key = "#vendorId + '_EMAIL'")
@@ -120,7 +120,7 @@ public class ContactResolutionService {
         // Cache eviction method for vendor phone
     }
     
-    @CacheEvict(value = {"userContacts", "vendorContacts"}, allEntries = true)
+    @CacheEvict(value = {"customerContacts", "vendorContacts"}, allEntries = true)
     public void evictAllContactsCache() {
         // Clear all contact caches
     }

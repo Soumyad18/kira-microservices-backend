@@ -11,7 +11,7 @@ spring:
   # MongoDB Configuration
   data:
     mongodb:
-      uri: mongodb://localhost:27017/kira_notifications
+      uri: mongodb://admin:password123@localhost:27017/kira_notifications?authSource=admin
       auto-index-creation: true
     
     # Redis Configuration
@@ -98,7 +98,7 @@ management:
 
 # Service URLs
 services:
-  user-service:
+  customer-service:
     url: http://localhost:8081
   vendor-service:
     url: http://localhost:8082
@@ -118,7 +118,7 @@ admin:
 resilience4j:
   circuitbreaker:
     instances:
-      user-service:
+      customer-service:
         failure-rate-threshold: 50
         wait-duration-in-open-state: 30s
         sliding-window-size: 10
@@ -135,7 +135,7 @@ resilience4j:
         max-attempts: 3
         wait-duration: 2s
         exponential-backoff-multiplier: 2
-      user-service:
+      customer-service:
         max-attempts: 3
         wait-duration: 1s
       vendor-service:
