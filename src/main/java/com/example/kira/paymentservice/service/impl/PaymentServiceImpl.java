@@ -2,9 +2,9 @@ package com.example.kira.paymentservice.service.impl;
 
 import com.example.kira.paymentservice.data.dao.IPaymentDao;
 import com.example.kira.paymentservice.data.dto.*;
-import com.example.kira.paymentservice.kafka.proxy.CustomerKafkaClient;
-import com.example.kira.paymentservice.kafka.proxy.ProductKafkaClient;
-import com.example.kira.paymentservice.kafka.proxy.NotificationKafkaClient;
+import com.example.kira.paymentservice.kafka.CustomerKafkaClient;
+import com.example.kira.paymentservice.kafka.ProductKafkaClient;
+import com.example.kira.paymentservice.kafka.NotificationKafkaClient;
 import com.example.kira.paymentservice.service.IInvoiceGeneratorService;
 import com.example.kira.paymentservice.service.IPaymentService;
 import com.example.kira.paymentservice.service.IRazorpayService;
@@ -111,10 +111,6 @@ public class PaymentServiceImpl implements IPaymentService {
             String path = invoiceGeneratorService.generateInvoicePdf(bill);
 
             ViewPaymentDto savedPayment = IPaymentDao.save(payment, order_id,customer_id, path,InvoiceId);
-            SendNotificationRequest request = new SendNotificationRequest();
-            request.setEventType("Payment Captured");
-            request.setRecipientId(customer_id);
-            request.setRole("Customer");
 //            notificationKafkaClient.sendNotification(new FileSystemResource(savedPayment.getInvoicePath()), customer_id);
             log.info("Payment captured and saved. paymentId={}, orderId={}", razorpayPaymentId, order_id);
             return savedPayment;

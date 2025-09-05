@@ -1,4 +1,4 @@
-package com.example.kira.paymentservice.kafka.proxy;
+package com.example.kira.paymentservice.kafka;
 
 import com.example.kira.paymentservice.data.dto.ProductItemDto;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
