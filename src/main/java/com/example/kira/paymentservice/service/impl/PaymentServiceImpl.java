@@ -84,7 +84,7 @@ public class PaymentServiceImpl implements IPaymentService {
 
 // products (from feign client)
 
-            List<ProductItemDto> productList = productFeign.getProductList(order_id);
+            List<ProductItemDto> productList = productFeign.getProductDetails(order_id, status).getBody();
 
 
             bill.setItems(productList);
