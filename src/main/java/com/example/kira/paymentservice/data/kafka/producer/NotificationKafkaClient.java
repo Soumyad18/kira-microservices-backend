@@ -1,4 +1,4 @@
-package com.example.kira.paymentservice.kafka;
+package com.example.kira.paymentservice.data.kafka.producer;
 
 import com.example.kira.paymentservice.data.dto.SendNotificationRequest;
 import org.apache.commons.io.FileUtils;

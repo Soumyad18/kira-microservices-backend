@@ -2,9 +2,9 @@ package com.example.kira.paymentservice.service.impl;
 
 import com.example.kira.paymentservice.data.dao.IPaymentDao;
 import com.example.kira.paymentservice.data.dto.*;
-import com.example.kira.paymentservice.kafka.CustomerKafkaClient;
-import com.example.kira.paymentservice.kafka.ProductKafkaClient;
-import com.example.kira.paymentservice.kafka.NotificationKafkaClient;
+import com.example.kira.paymentservice.data.kafka.producer.CustomerKafkaClient;
+import com.example.kira.paymentservice.data.kafka.producer.ProductKafkaClient;
+import com.example.kira.paymentservice.data.kafka.producer.NotificationKafkaClient;
 import com.example.kira.paymentservice.service.IInvoiceGeneratorService;
 import com.example.kira.paymentservice.service.IPaymentService;
 import com.example.kira.paymentservice.service.IRazorpayService;
