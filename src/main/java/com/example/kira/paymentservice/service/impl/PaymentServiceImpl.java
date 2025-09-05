@@ -2,6 +2,9 @@ package com.example.kira.paymentservice.service.impl;
 
 import com.example.kira.paymentservice.data.dao.IPaymentDao;
 import com.example.kira.paymentservice.data.dto.*;
+import com.example.kira.paymentservice.kafka.proxy.CustomerKafkaClient;
+import com.example.kira.paymentservice.kafka.proxy.ProductKafkaClient;
+import com.example.kira.paymentservice.kafka.proxy.KafkaProducerService;
 import com.example.kira.paymentservice.service.IInvoiceGeneratorService;
 import com.example.kira.paymentservice.service.IPaymentService;
 import com.example.kira.paymentservice.service.IRazorpayService;
@@ -14,7 +17,6 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.Year;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -24,12 +26,24 @@ public class PaymentServiceImpl implements IPaymentService {
     private final IPaymentDao IPaymentDao;
     private final IRazorpayService IRazorpayService;
     private final IInvoiceGeneratorService invoiceGeneratorService;
+    private final KafkaProducerService kafkaProducerService;
+    private final CustomerKafkaClient customerFeign;
+    private final ProductKafkaClient productFeign;
 
-    public PaymentServiceImpl(@Autowired IPaymentDao IPaymentDao, @Autowired IRazorpayService IRazorpayService,@Autowired IInvoiceGeneratorService invoiceGeneratorService) {
+    public PaymentServiceImpl(@Autowired IPaymentDao IPaymentDao,
+                              @Autowired IRazorpayService IRazorpayService,
+                              @Autowired IInvoiceGeneratorService invoiceGeneratorService,
+                              @Autowired KafkaProducerService kafkaProducerService,
+                              @Autowired CustomerKafkaClient customerFeign,
+                              @Autowired ProductKafkaClient productFeign) {
         this.IPaymentDao = IPaymentDao;
         this.IRazorpayService = IRazorpayService;
         this.invoiceGeneratorService = invoiceGeneratorService;
+        this.kafkaProducerService = kafkaProducerService;
+        this.customerFeign = customerFeign;
+        this.productFeign = productFeign;
     }
+
 
     @Override
     public String initiatePayment(RequestDto requestDto) {
@@ -63,18 +77,21 @@ public class PaymentServiceImpl implements IPaymentService {
         if ("captured".equalsIgnoreCase(status)) {
 
             BillDto bill = new BillDto();
-//            CustomerDto customer = customerFeign.customerInfo(customer_id);
+            CustomerDto customer = customerFeign.customerInfo(customer_id).getBody();
 
-            bill.setCustomerName("John Doe");
-            bill.setCustomerEmail("john.doe@example.com");
-            bill.setCustomerPhone("1234567890");
-//            bill.setCustomerName(customer.getCustomerName());
-//            bill.setCustomerEmail(customer.getCustomerEmail());
-//            bill.setCustomerPhone(customer.getCustomerPhone());
+//            bill.setCustomerName("John Doe");
+//            bill.setCustomerEmail("john.doe@example.com");
+//            bill.setCustomerPhone("1234567890");
+            if (customer != null) {
+                bill.setCustomerName(customer.getCustomerName());
+                bill.setCustomerEmail(customer.getCustomerEmail());
+                bill.setCustomerPhone(customer.getCustomerPhone());
+            }
+
 //            bill.setCustomerAddress(customer.getAddress());
 
-//            List<ProductItemDto> productList = productFeign.getProductDetails(order_id, status).getBody();
-            List<ProductItemDto> productList = new ArrayList<>(List.of(new ProductItemDto("1", "Product1", 2, 10.0),new ProductItemDto("2", "Product2", 1, 20.0),new ProductItemDto("3", "Product3", 3, 15.0)));
+            List<ProductItemDto> productList = productFeign.getProductDetails(order_id, status).getBody();
+//            List<ProductItemDto> productList = new ArrayList<>(List.of(new ProductItemDto("1", "Product1", 2, 10.0),new ProductItemDto("2", "Product2", 1, 20.0),new ProductItemDto("3", "Product3", 3, 15.0)));
             bill.setItems(productList);
             Double total = bill.getItems().stream()
                     .mapToDouble(item -> item.getUnitPrice() * item.getQuantity())
@@ -93,6 +110,11 @@ public class PaymentServiceImpl implements IPaymentService {
             String path = invoiceGeneratorService.generateInvoicePdf(bill);
 
             ViewPaymentDto savedPayment = IPaymentDao.save(payment, order_id,customer_id, path,InvoiceId);
+            SendNotificationRequest request = new SendNotificationRequest();
+            request.setEventType("Payment Captured");
+            request.setRecipientId(customer_id);
+            request.setRole("Customer");
+            kafkaProducerService.sendNotification(new FileSystemResource(savedPayment.getInvoicePath()), customer_id);
             log.info("Payment captured and saved. paymentId={}, orderId={}", razorpayPaymentId, order_id);
             return savedPayment;
         } else {
