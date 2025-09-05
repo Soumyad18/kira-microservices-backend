@@ -9,6 +9,7 @@ import com.razorpay.Payment;
 import com.razorpay.Refund;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.FileSystemResource;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -63,7 +64,6 @@ public class PaymentServiceImpl implements IPaymentService {
 
             BillDto bill = new BillDto();
 //            CustomerDto customer = customerFeign.customerInfo(customer_id);
-            CustomerDto customer = new CustomerDto();
 
             bill.setCustomerName("John Doe");
             bill.setCustomerEmail("john.doe@example.com");
@@ -115,5 +115,11 @@ public class PaymentServiceImpl implements IPaymentService {
             log.warn("No payment found for paymentId={}", paymentId);
         }
         return dto;
+    }
+
+    @Override
+    public FileSystemResource fetchInvoice(String paymentId) {
+        ViewPaymentDto dto = IPaymentDao.getByPaymentId(paymentId);
+        return new FileSystemResource(dto.getInvoicePath());
     }
 }

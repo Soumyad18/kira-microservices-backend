@@ -8,6 +8,9 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -57,4 +60,13 @@ public class PaymentController {
             @Parameter(description = "Razorpay Payment ID", required = true) @PathVariable String payment_id) {
         return ResponseEntity.ok(new ResponseDto(false, IPaymentService.fetchPayment(payment_id), "Payment Fetched"));
     }
+
+    @GetMapping("/getInvoice/{payment_id}")
+    public ResponseEntity<FileSystemResource> getInvoice(@PathVariable String payment_id) {
+        FileSystemResource resource = IPaymentService.fetchInvoice(payment_id);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=" + resource.getFilename())
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(resource);    }
 }

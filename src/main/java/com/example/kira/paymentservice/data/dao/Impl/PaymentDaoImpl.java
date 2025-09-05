@@ -101,6 +101,8 @@ public class PaymentDaoImpl implements IPaymentDao {
         dto.setRazorpayPaymentId(payment.getRazorpayPaymentId());
         dto.setRazorpayOrderId(payment.getRazorpayOrderId());
         dto.setMethod(payment.getMethod());
+        dto.setInvoiceId(payment.getInvoiceId());
+        dto.setInvoicePath(payment.getInvoicePath());
         dto.setCreatedBy(payment.getCreatedBy());
         dto.setUpdatedBy(payment.getUpdatedBy());
         dto.setCreatedAt(payment.getCreatedAt());

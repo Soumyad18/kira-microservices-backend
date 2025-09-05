@@ -1,6 +1,7 @@
 package com.example.kira.paymentservice.data.dto;
 
 import com.example.kira.paymentservice.data.db.enums.PaymentMethod;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 
 
@@ -12,6 +13,9 @@ public class ViewPaymentDto {
     private String orderId;
     private Integer amount;
     private String status;
+    private String invoiceId;
+    @JsonIgnore
+    private String invoicePath;
     private String razorpayPaymentId;
     private String razorpayOrderId;
     private PaymentMethod method;
