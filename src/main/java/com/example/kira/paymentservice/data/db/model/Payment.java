@@ -18,6 +18,7 @@ public class Payment extends BaseEntity{
     private Integer amount;
     private String status;
     public String invoiceId;
+    private String invoicePath;
     private String razorpayPaymentId;
     private String razorpayOrderId;
     private PaymentMethod method;

@@ -1,6 +1,6 @@
 package com.example.kira.paymentservice.advice;
 
-import com.example.kira.paymentservice.advice.exception.DataNotFoundException;
+import com.example.kira.paymentservice.advice.exception.*;
 import com.example.kira.paymentservice.data.dto.ResponseDto;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
@@ -21,6 +21,7 @@ import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 import java.net.SocketTimeoutException;
 import java.nio.file.AccessDeniedException;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @RestControllerAdvice
@@ -133,4 +134,30 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(new ResponseDto(true, null, "Internal server error: " + ex.getMessage()));
     }
+
+    // For Invoice Exceptions Details
+
+    @ExceptionHandler(InvalidBillDataException.class)
+    public ResponseEntity<Map<String,String>> handleInvalid(InvalidBillDataException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("error", ex.getMessage()));
+    }
+
+    @ExceptionHandler(InvoiceNotFoundException.class)
+    public ResponseEntity<Map<String,String>> handleNotFound(InvoiceNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", ex.getMessage()));
+    }
+
+    @ExceptionHandler(InvoicePublishException.class)
+    public ResponseEntity<Map<String,String>> handlePublish(InvoicePublishException ex) {
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("error", "Failed to publish invoice event", "details", ex.getMessage()));
+    }
+
+    @ExceptionHandler({InvoiceGenerationException.class, InvoiceStorageException.class})
+    public ResponseEntity<Map<String,String>> handleGenerationAndStorage(RuntimeException ex) {
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("error", ex.getMessage()));
+    }
+
+
+
+
 }

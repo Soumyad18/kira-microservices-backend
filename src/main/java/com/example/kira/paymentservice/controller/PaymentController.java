@@ -51,7 +51,7 @@ public class PaymentController {
         return ResponseEntity.ok(new ResponseDto(false, IPaymentService.fetchPaymentStatus(razorpayPaymentId, order_id,customer_id), "Payment Status Fetched"));
     }
 
-    @Operation(summary = "Get Payment by ID", description = "Fetch payment details using Razorpay Payment ID.")
+    @Operation(summary = "Get Payment by ID", description = "Fetch payment details using Payment ID.")
     @GetMapping("/get-payment-by-payment-id/{payment_id}")
     public ResponseEntity<ResponseDto> getPaymentById(
             @Parameter(description = "Razorpay Payment ID", required = true) @PathVariable String payment_id) {

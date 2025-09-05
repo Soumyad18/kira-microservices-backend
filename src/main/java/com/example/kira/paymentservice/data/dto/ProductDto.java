@@ -5,8 +5,16 @@ import lombok.Data;
 @Data
 public class ProductDto {
     private String productId;
-    private String name;
+    private String productName;
     private Integer quantity;
-    private Double price;
+    private Double unitPrice;
     private final Double gst = 18.00;
+
+    // derived field for Jasper (subtotal per item with GST)
+    public Double getTotalPrice() {
+        if (quantity == null || unitPrice == null) return 0.0;
+        double base = quantity * unitPrice;
+        double gstAmount = base * (gst / 100);
+        return base + gstAmount;
+    }
 }

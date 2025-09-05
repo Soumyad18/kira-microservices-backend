@@ -24,7 +24,7 @@ public class PaymentDaoImpl implements IPaymentDao {
     }
 
     @Override
-    public ViewPaymentDto save(com.razorpay.Payment payment, String order_id, String customer_id) {
+    public ViewPaymentDto save(com.razorpay.Payment payment, String order_id, String customer_id, String path, String invoiceId) {
         log.info("Saving payment for orderId={} with RazorpayPaymentId={}", order_id, payment.get("id"));
         Payment paymentEntity = new Payment();
         paymentEntity.setOrderId(order_id);
@@ -53,7 +53,8 @@ public class PaymentDaoImpl implements IPaymentDao {
 
         paymentEntity.setRazorpayPaymentId(payment.get("id"));
         paymentEntity.setRefundStatus(payment.get("refund_status") != null ? payment.get("refund_status").toString() : null);
-
+        paymentEntity.setInvoiceId(invoiceId);
+        paymentEntity.setInvoicePath(path);
         Payment saved = IPaymentRepository.save(paymentEntity);
         log.debug("Payment entity saved: {}", saved);
         log.debug("Raw Razorpay payment object: {}", payment);

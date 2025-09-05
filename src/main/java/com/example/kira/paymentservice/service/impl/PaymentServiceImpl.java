@@ -1,9 +1,8 @@
 package com.example.kira.paymentservice.service.impl;
 
 import com.example.kira.paymentservice.data.dao.IPaymentDao;
-import com.example.kira.paymentservice.data.dto.RefundRequestDto;
-import com.example.kira.paymentservice.data.dto.RequestDto;
-import com.example.kira.paymentservice.data.dto.ViewPaymentDto;
+import com.example.kira.paymentservice.data.dto.*;
+import com.example.kira.paymentservice.service.IInvoiceGeneratorService;
 import com.example.kira.paymentservice.service.IPaymentService;
 import com.example.kira.paymentservice.service.IRazorpayService;
 import com.razorpay.Payment;
@@ -12,15 +11,23 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.time.Year;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
 @Service
 @Slf4j
 public class PaymentServiceImpl implements IPaymentService {
     private final IPaymentDao IPaymentDao;
     private final IRazorpayService IRazorpayService;
+    private final IInvoiceGeneratorService invoiceGeneratorService;
 
-    public PaymentServiceImpl(@Autowired IPaymentDao IPaymentDao, @Autowired IRazorpayService IRazorpayService) {
+    public PaymentServiceImpl(@Autowired IPaymentDao IPaymentDao, @Autowired IRazorpayService IRazorpayService,@Autowired IInvoiceGeneratorService invoiceGeneratorService) {
         this.IPaymentDao = IPaymentDao;
         this.IRazorpayService = IRazorpayService;
+        this.invoiceGeneratorService = invoiceGeneratorService;
     }
 
     @Override
@@ -53,13 +60,49 @@ public class PaymentServiceImpl implements IPaymentService {
         log.debug("Payment status from Razorpay: {}", status);
 
         if ("captured".equalsIgnoreCase(status)) {
-            ViewPaymentDto savedPayment = IPaymentDao.save(payment, order_id,customer_id);
+
+            BillDto bill = new BillDto();
+//            CustomerDto customer = customerFeign.customerInfo(customer_id);
+            CustomerDto customer = new CustomerDto();
+
+            bill.setCustomerName("John Doe");
+            bill.setCustomerEmail("john.doe@example.com");
+            bill.setCustomerPhone("1234567890");
+//            bill.setCustomerName(customer.getCustomerName());
+//            bill.setCustomerEmail(customer.getCustomerEmail());
+//            bill.setCustomerPhone(customer.getCustomerPhone());
+//            bill.setCustomerAddress(customer.getAddress());
+
+//            List<ProductItemDto> productList = productFeign.getProductDetails(order_id, status).getBody();
+            List<ProductItemDto> productList = new ArrayList<>(List.of(new ProductItemDto("1", "Product1", 2, 10.0),new ProductItemDto("2", "Product2", 1, 20.0),new ProductItemDto("3", "Product3", 3, 15.0)));
+            bill.setItems(productList);
+            Double total = bill.getItems().stream()
+                    .mapToDouble(item -> item.getUnitPrice() * item.getQuantity())
+                    .sum();
+
+            Double gst = total * 0.18; // 18% GST
+            Double grandTotal = total + gst;
+
+            bill.setTotalAmount(total);
+            bill.setGstAmount(gst);
+            bill.setGrandTotal(grandTotal);
+            String InvoiceId = getInvoiceId();
+            bill.setInvoiceId(InvoiceId);
+            bill.setOrderDate(LocalDate.now());
+
+            String path = invoiceGeneratorService.generateInvoicePdf(bill);
+
+            ViewPaymentDto savedPayment = IPaymentDao.save(payment, order_id,customer_id, path,InvoiceId);
             log.info("Payment captured and saved. paymentId={}, orderId={}", razorpayPaymentId, order_id);
             return savedPayment;
         } else {
             log.warn("Payment not captured. status={}, paymentId={}", status, razorpayPaymentId);
             return null;
         }
+    }
+    private String getInvoiceId() {
+        return "INV-" + Year.now().getValue() + "-"
+                + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
     }
 
     @Override
