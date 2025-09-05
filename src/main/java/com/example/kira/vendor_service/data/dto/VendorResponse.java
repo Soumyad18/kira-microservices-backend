@@ -11,7 +11,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 public class VendorResponse {
-    private UUID vendorId;
+    private String vendorId;
     private String firstName;
     private String businessName;
     private String gstNumber;

@@ -1,14 +1,19 @@
 package com.example.kira.vendor_service.feign;
 
-
-
+import com.example.kira.vendor_service.config.FeignClientConfig;
 import org.springframework.cloud.openfeign.FeignClient;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 
-@FeignClient(name = "auth-service", url = "${auth.service.url}")
+
+@FeignClient(
+        name = "kira.authservice",
+        url = "${auth.service.url}",
+        configuration = FeignClientConfig.class
+)
 public interface AuthServiceClient {
-    // This endpoint must exist in your auth-service.
-    // It validates the token and returns the user's details.
+
     @GetMapping("/api/auth/validate-token")
-    AuthUserResponse validateToken(@RequestHeader("Authorization") String token);
+    ApiResponse<AuthUserResponse> validateToken(@RequestHeader("Authorization") String token);
 }

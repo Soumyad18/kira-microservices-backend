@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 
 import java.util.Map;
 
-@FeignClient(name ="kira.notificationservice", url = "http://localhost:8080")
+@FeignClient(name ="kira.notificationservice", url = "http://localhost:8083")
 public interface INotificationServiceClient {
 
     @PostMapping("/api/notifications/send")

@@ -4,21 +4,22 @@ import jakarta.persistence.*;
 import lombok.Data;
 import org.hibernate.annotations.GenericGenerator;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Data
 @Entity
 @Table(name = "vendor_details")
 public class VendorDetails extends BaseEntity {
-    @Id
-
-    @GeneratedValue(strategy = GenerationType.UUID)
-    @GenericGenerator(
-            name = "UUID",
-            strategy = "org.hibernate.id.UUIDGenerator"
-    )
-    @Column(name = "id", updatable = false, nullable = false)
-    private String vendorId;
+  @Id
+//    @GeneratedValue(strategy = GenerationType.UUID)
+//    @GenericGenerator(
+//            name = "UUID",
+//            strategy = "org.hibernate.id.UUIDGenerator"
+//    )
+//    @Column(name = "id", updatable = false, nullable = false)
+  @Column(name = "id", updatable = false, nullable = false)
+  private String vendorId=UUID.randomUUID().toString();
 
     @Column(name = "first_name")
     private String firstName;
@@ -47,4 +48,14 @@ public class VendorDetails extends BaseEntity {
 
     @Column(name = "auth_user_id")
     private UUID authUserId;
+
+
+//    @PrePersist
+//    public void generateVendorId() {
+//        if (vendorId == null) {
+//            vendorId = UUID.randomUUID().toString();
+//        }
+//    }
+
+
 }
