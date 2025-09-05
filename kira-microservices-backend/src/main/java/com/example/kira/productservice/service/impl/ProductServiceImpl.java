@@ -1,6 +1,6 @@
 package com.example.kira.productservice.service.impl;
 
-import com.example.kira.productservice.advice.ResourceNotFoundException;
+import com.example.kira.productservice.advice.exception.ResourceNotFoundException;
 import com.example.kira.productservice.data.dto.ProductDTO;
 import com.example.kira.productservice.data.db.model.Product;
 import com.example.kira.productservice.data.db.repository.ProductRepository;

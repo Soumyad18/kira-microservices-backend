@@ -3,12 +3,12 @@ package com.example.kira.productservice.controller;
 import com.example.kira.productservice.data.dto.ProductDTO;
 import com.example.kira.productservice.service.ProductService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-
 @RestController
-@RequestMapping("/api/products")
+@RequestMapping("/api/V1/products")
 public class ProductController {
 
     private final ProductService productService;
@@ -17,19 +17,24 @@ public class ProductController {
         this.productService = productService;
     }
 
-    // Health check
+    // Public endpoint
     @GetMapping("/ping")
     public String ping() {
-        return " Product service is up and running!";
+        return "Product service is up and running!";
     }
 
-    // Create product
-    @PostMapping
+    // Create product (VENDOR only)
+    @PreAuthorize("hasRole('VENDOR')")
+    @PostMapping("/add")
     public ResponseEntity<ProductDTO> createProduct(@RequestBody ProductDTO productDTO) {
-        ProductDTO createdProduct = productService.createProduct(productDTO);
-        return ResponseEntity.ok(createdProduct);
+        return ResponseEntity.ok(productService.createProduct(productDTO));
     }
-
+    // Get all products
+    @GetMapping("/all")
+    public ResponseEntity<List<ProductDTO>> getAllProducts() {
+        List<ProductDTO> products = productService.getAllProducts();
+        return ResponseEntity.ok(products);
+    }
     // Get product by ID
     @GetMapping("/{id}")
     public ResponseEntity<ProductDTO> getProductById(@PathVariable String id) {
@@ -37,28 +42,21 @@ public class ProductController {
         return ResponseEntity.ok(productDTO);
     }
 
-    // Get all products
-    @GetMapping
-    public ResponseEntity<List<ProductDTO>> getAllProducts() {
-        List<ProductDTO> products = productService.getAllProducts();
-        return ResponseEntity.ok(products);
-    }
-
-    // Update product completely
+    // Update product completely (ADMIN or VENDOR)
+    @PreAuthorize("hasAnyRole('ADMIN', 'VENDOR')")
     @PutMapping("/{id}")
     public ResponseEntity<ProductDTO> updateProduct(@PathVariable String id,
                                                     @RequestBody ProductDTO productDTO) {
-        ProductDTO updatedProduct = productService.updateProduct(id, productDTO);
-        return ResponseEntity.ok(updatedProduct);
+        return ResponseEntity.ok(productService.updateProduct(id, productDTO));
     }
 
 
-    // Update stock only
+
+    // Update stock only (ADMIN or VENDOR)
+    @PreAuthorize("hasAnyRole('ADMIN', 'VENDOR')")
     @PatchMapping("/{id}/stock")
     public ResponseEntity<ProductDTO> updateStock(@PathVariable String id,
                                                   @RequestParam int stock) {
-        ProductDTO updatedProduct = productService.updateStock(id, stock);
-        return ResponseEntity.ok(updatedProduct);
+        return ResponseEntity.ok(productService.updateStock(id, stock));
     }
-
 }

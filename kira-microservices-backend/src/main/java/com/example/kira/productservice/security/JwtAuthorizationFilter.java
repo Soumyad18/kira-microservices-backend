@@ -35,13 +35,16 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
             String token = header.substring(7);
 
             if (jwtUtil.validateToken(token)) {
+                // 1 Extract username and roles from token
                 var username = jwtUtil.getUsername(token);
                 var roles = jwtUtil.getRoles(token);
 
+                // 2 Convert roles to Spring Security authorities
                 var authorities = roles.stream()
-                        .map(SimpleGrantedAuthority::new)
+                        .map(role -> new SimpleGrantedAuthority("ROLE_" + role))
                         .collect(Collectors.toList());
 
+                // 3 Create Authentication object
                 var auth = new UsernamePasswordAuthenticationToken(username, null, authorities);
                 SecurityContextHolder.getContext().setAuthentication(auth);
             }
@@ -49,4 +52,5 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
 
         filterChain.doFilter(request, response);
     }
+
 }
