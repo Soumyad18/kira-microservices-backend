@@ -25,9 +25,6 @@ public class NotificationKafkaClient {
         this.invoiceTopic = invoiceTopic;
     }
 
-    /**
-     * Send invoice notification (PDF as Base64 encoded string) to Kafka
-     */
     public void sendNotification(FileSystemResource invoiceFile, String recipientId) {
         try {
             File file = invoiceFile.getFile();
@@ -38,7 +35,7 @@ public class NotificationKafkaClient {
             request.setEventType("INVOICE_GENERATED");
             request.setRecipientId(recipientId);
             request.setRole("Customer");
-            request.setAttachment(base64Pdf); // PDF encoded as base64
+            request.setAttachment(base64Pdf);
             request.setFileName(file.getName());
 
             CompletableFuture<SendResult<String, Object>> future =
