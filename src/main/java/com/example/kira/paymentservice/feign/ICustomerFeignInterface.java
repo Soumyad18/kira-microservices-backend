@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
 
 @FeignClient(name = "customer-service", url = "http://localhost:8081")
 public interface ICustomerFeignInterface {
+
     @GetMapping("/view")
     ResponseEntity<CustomerDto> viewProfile(@RequestHeader("Authorization") String token);
 
