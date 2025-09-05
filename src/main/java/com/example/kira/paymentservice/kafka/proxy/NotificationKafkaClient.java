@@ -14,13 +14,13 @@ import java.util.Base64;
 import java.util.concurrent.CompletableFuture;
 
 @Service
-public class KafkaProducerService {
+public class NotificationKafkaClient {
 
     private final KafkaTemplate<String, Object> kafkaTemplate;
     private final String invoiceTopic;
 
-    public KafkaProducerService(KafkaTemplate<String, Object> kafkaTemplate,
-                                @Value("${kafka.topic.invoice}") String invoiceTopic) {
+    public NotificationKafkaClient(KafkaTemplate<String, Object> kafkaTemplate,
+                                   @Value("${kafka.topic.invoice}") String invoiceTopic) {
         this.kafkaTemplate = kafkaTemplate;
         this.invoiceTopic = invoiceTopic;
     }

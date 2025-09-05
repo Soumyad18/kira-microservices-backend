@@ -4,7 +4,7 @@ import com.example.kira.paymentservice.data.dao.IPaymentDao;
 import com.example.kira.paymentservice.data.dto.*;
 import com.example.kira.paymentservice.kafka.proxy.CustomerKafkaClient;
 import com.example.kira.paymentservice.kafka.proxy.ProductKafkaClient;
-import com.example.kira.paymentservice.kafka.proxy.KafkaProducerService;
+import com.example.kira.paymentservice.kafka.proxy.NotificationKafkaClient;
 import com.example.kira.paymentservice.service.IInvoiceGeneratorService;
 import com.example.kira.paymentservice.service.IPaymentService;
 import com.example.kira.paymentservice.service.IRazorpayService;
@@ -26,20 +26,20 @@ public class PaymentServiceImpl implements IPaymentService {
     private final IPaymentDao IPaymentDao;
     private final IRazorpayService IRazorpayService;
     private final IInvoiceGeneratorService invoiceGeneratorService;
-    private final KafkaProducerService kafkaProducerService;
+    private final NotificationKafkaClient notificationKafkaClient;
     private final CustomerKafkaClient customerFeign;
     private final ProductKafkaClient productFeign;
 
     public PaymentServiceImpl(@Autowired IPaymentDao IPaymentDao,
                               @Autowired IRazorpayService IRazorpayService,
                               @Autowired IInvoiceGeneratorService invoiceGeneratorService,
-                              @Autowired KafkaProducerService kafkaProducerService,
+                              @Autowired NotificationKafkaClient notificationKafkaClient,
                               @Autowired CustomerKafkaClient customerFeign,
                               @Autowired ProductKafkaClient productFeign) {
         this.IPaymentDao = IPaymentDao;
         this.IRazorpayService = IRazorpayService;
         this.invoiceGeneratorService = invoiceGeneratorService;
-        this.kafkaProducerService = kafkaProducerService;
+        this.notificationKafkaClient = notificationKafkaClient;
         this.customerFeign = customerFeign;
         this.productFeign = productFeign;
     }
@@ -114,7 +114,7 @@ public class PaymentServiceImpl implements IPaymentService {
             request.setEventType("Payment Captured");
             request.setRecipientId(customer_id);
             request.setRole("Customer");
-            kafkaProducerService.sendNotification(new FileSystemResource(savedPayment.getInvoicePath()), customer_id);
+            notificationKafkaClient.sendNotification(new FileSystemResource(savedPayment.getInvoicePath()), customer_id);
             log.info("Payment captured and saved. paymentId={}, orderId={}", razorpayPaymentId, order_id);
             return savedPayment;
         } else {
