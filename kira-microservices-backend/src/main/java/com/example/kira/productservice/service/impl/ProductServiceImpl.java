@@ -42,9 +42,11 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public List<ProductDTO> getAllProducts() {
+    public List<ProductDTO> getAllProducts(int page, int size) {
         return productRepository.findAll()
                 .stream()
+                .skip((long) page * size)   // Skip items from previous pages
+                .limit(size)                // Take only `size` number of items
                 .map(product -> {
                     ProductDTO dto = new ProductDTO();
                     BeanUtils.copyProperties(product, dto);

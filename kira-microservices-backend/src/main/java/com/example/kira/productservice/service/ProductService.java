@@ -10,12 +10,9 @@ public interface ProductService {
 
     ProductDTO getProductById(String id);
 
-    List<ProductDTO> getAllProducts();
+    List<ProductDTO> getAllProducts(int page, int size);
 
     ProductDTO updateProduct(String id, ProductDTO productDTO);
-
-
-
 
     ProductDTO updateStock(String id, int stock);
 }
