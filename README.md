@@ -193,6 +193,36 @@ mvn verify                  # Full test suite
 - PII handling compliance
 - Audit logging
 
+### Security Implementation (Latest Update)
+
+#### JWT Authentication Filter
+- **Custom JWT Filter**: Validates JWT tokens on every request
+- **Token Parsing**: Extracts customer ID and role from JWT claims
+- **Security Context**: Sets authentication context for downstream processing
+- **Error Handling**: Graceful handling of invalid/expired tokens
+
+#### Role-Based Access Control
+- **Method-Level Security**: `@PreAuthorize` annotations on sensitive endpoints
+- **Admin Endpoints**: `/api/admin/**`, `/api/cache/**`, `/api/dlq/**` restricted to ADMIN role
+- **Notification Management**: Resend operations require ADMIN privileges
+- **Public Endpoints**: Health checks and API documentation remain accessible
+
+#### Security Configuration
+- **Stateless Sessions**: JWT-based authentication without server-side sessions
+- **CORS Support**: Configurable cross-origin resource sharing
+- **CSRF Protection**: Disabled for API-only service
+- **Authorization Rules**: Hierarchical security rules with role-based access
+
+#### MongoDB Auditing
+- **Audit Fields**: Automatic tracking of created/modified timestamps and users
+- **JWT Integration**: User identification from JWT token for audit trails
+- **Error Resilience**: Graceful fallback when JWT context is unavailable
+
+#### External Service Integration
+- **CustomerServiceClient**: Feign client for customer service communication
+- **Service-to-Service**: Secure inter-service communication patterns
+- **Circuit Breaker**: Resilience4j integration for external service calls
+
 ## 🚀 Deployment
 
 ### Docker
@@ -207,6 +237,32 @@ docker run -p 8080:8080 kira-notification-service
 - Kafka cluster setup
 - Load balancer configuration
 - Monitoring and alerting
+
+## 📝 Recent Updates
+
+### Latest Release (v1.2.0) - Enterprise Security Implementation
+
+#### 🔐 Security Enhancements
+- **JWT Authentication**: Complete JWT-based authentication system with token validation
+- **Role-Based Access**: Implemented `@PreAuthorize` annotations for method-level security
+- **Security Filter Chain**: Custom JWT authentication filter with proper error handling
+- **MongoDB Auditing**: Automatic audit trails with JWT-based user identification
+
+#### 🔧 Technical Improvements
+- **Spring Boot Update**: Upgraded to version 3.5.5 for latest security patches
+- **Circular Dependency Fix**: Resolved security configuration circular dependencies
+- **Error Handling**: Enhanced error handling and logging throughout the application
+- **External Integration**: Added CustomerServiceClient for microservice communication
+
+#### 📦 Infrastructure Updates
+- **Docker Scripts**: Added template management scripts for MongoDB operations
+- **Configuration**: Updated application.yml with security-related configurations
+- **Dependency Management**: Updated Maven dependencies for security compliance
+
+#### 📊 Code Quality
+- **Clean Architecture**: Improved separation of concerns in security layer
+- **Documentation**: Enhanced inline documentation and code comments
+- **Testing**: Maintained test coverage while implementing security features
 
 ## 🤝 Contributing
 
