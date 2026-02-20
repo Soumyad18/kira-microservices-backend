@@ -46,4 +46,32 @@ public class GitDemoController {
             "version", "1.0.0"
         ));
     }
+
+    @Operation(summary = "Calculate sum", description = "Adds two numbers")
+    @GetMapping("/calculate")
+    public ResponseEntity<Map<String, Object>> calculate(
+            @RequestParam(defaultValue = "0") int a,
+            @RequestParam(defaultValue = "0") int b) {
+        log.info("Calculate: {} + {}", a, b);
+        return ResponseEntity.ok(Map.of(
+            "a", a,
+            "b", b,
+            "sum", a + b
+        ));
+    }
+
+    @Operation(summary = "Get random quote", description = "Returns a random motivational quote")
+    @GetMapping("/quote")
+    public ResponseEntity<Map<String, String>> quote() {
+        String[] quotes = {
+            "Code is like humor. When you have to explain it, it's bad.",
+            "First, solve the problem. Then, write the code.",
+            "Make it work, make it right, make it fast."
+        };
+        int index = (int) (Math.random() * quotes.length);
+        return ResponseEntity.ok(Map.of(
+            "quote", quotes[index],
+            "author", "Anonymous"
+        ));
+    }
 }
